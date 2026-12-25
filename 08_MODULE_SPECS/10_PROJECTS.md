@@ -119,14 +119,22 @@ fn generate_bash_script(config: &ProjectConfig) -> String {
 - Path separators differ
 - Environment variable syntax differs
 
+### Phase 7 Implementation (2026-12-25)
+- Actual types live in `src-tauri/src/types/project.rs`: `ProjectConfig { id, name, path, pinnedVersions: BTreeMap<String, String>, createdAt, updatedAt }`, `ActivationScript { platform: ScriptPlatform (Windows | Unix), content, path }`, plus `ProjectActivation` (both scripts + warnings + generatedAt), `ProjectSuggestion` and `ProjectScanResult`.
+- `ProjectService` (`src-tauri/src/services/projects.rs`) stores projects in `<data_dir>/projects.json` (atomic writes, `.bak` on corrupt input) and takes `Arc<RegistryService>` + `Arc<Database>` instead of `Arc<AppContext>` (ADR-013). It exposes `list_projects`, `get_project`, `create_project(name, path)`, `delete_project(id)`, `pin_version(id, package_id, version)`, `unpin_version(id, package_id)`, `plan_requests(id)`, `preview_activation(id, install_root)` and `generate_scripts(id, install_root)`. The spec's `scan_project` returns `ProjectScanResult` (suggestions + detected files + notes) rather than a `ProjectConfig`, so the UI can show suggestions before creating a project.
+- Activation scripts are written to `<project>/.devforge/activate.ps1` and `<project>/.devforge/activate.sh` and always generated as a pair. PATH entries come from catalogue environment path templates with `{install_dir}` expanded: active install directory when the pinned version matches, otherwise `<install_root>/<package_id>/<version>` for archive packages. Pins that cannot map to a versioned directory (WinGet/OfficialInstaller without a matching active installation, stale catalogue pins, not-yet-installed archive directories) are skipped with explicit warnings; scripts also check directory existence at runtime. PowerShell and Bash quoting is escaped; Unix entries use forward slashes and dedupe. Nothing global is modified.
+- Scanning checks explicit version files (`.nvmrc`, `.node-version`, `.python-version`, `rust-toolchain(.toml)`, `.tool-versions`), manifest details (`go.mod` go directive, `pyproject.toml` `requires-python`) and presence hints (`package.json`, `deno.json(c)`, `bun.lock(b)`, `requirements.txt`/`setup.py`, `Cargo.toml`, `build.zig`, `Dockerfile`, `uv.lock`). Requested versions resolve exactly or by highest matching prefix; unmatched requests fall back to the latest catalogue version with a note.
+- Tauri commands: `projects_list`, `project_get`, `project_scan`, `project_create`, `project_delete`, `project_pin_version`, `project_unpin_version`, `project_plan`, `project_activation_preview`, `project_generate_scripts`; `AppContext` logs project create/generate/remove activities.
+- Projects page: project list + detail card, add-project dialog with **Scan folder** and selectable suggested pins, package/version picker with pin/unpin and installed-state badges, **Install pinned** via the shared `PlanDialog`, PowerShell/Bash preview with warnings, copy, and **Generate scripts**, plus remove confirmation.
+
 ## Status
 
-- [ ] Types defined
-- [ ] Project creation
-- [ ] Version pinning
-- [ ] Script generation (PS)
-- [ ] Script generation (Bash)
-- [ ] Project scanning
-- [ ] Tauri commands
-- [ ] Frontend integration
-- [ ] Tests written
+- [x] Types defined
+- [x] Project creation
+- [x] Version pinning
+- [x] Script generation (PS)
+- [x] Script generation (Bash)
+- [x] Project scanning
+- [x] Tauri commands
+- [x] Frontend integration
+- [x] Tests written

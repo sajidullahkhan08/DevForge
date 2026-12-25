@@ -156,7 +156,7 @@ When you make a change:
 
 ## 9. Current State
 
-**Status**: Phase 7 - Projects, Activation Scripts & Workflow Polish (next)
+**Status**: Phase 8 - Release Build, Smoke Tests & Final Polish (next)
 **Last Updated**: 2026-12-25
 
 **Recent Changes**:
@@ -166,10 +166,10 @@ When you make a change:
 - Phase 4 complete: Win32 platform layer (registry env/services/admin), best-effort Unix platform, detection service with TTL cache, verification service with parallel checks + persistence, environment service with preview/apply/backup/revert. 89 tests passing.
 - Phase 5 complete: safe archive extraction (zip/tar.gz with traversal/symlink/size guards), install engine (download cache, extract, configure env, verify, record, rollback, WinGet/OfficialInstaller support, uninstall), serialized queue with progress events, pause/resume/cancel/retry/reorder, catalogue updater rewritten to scrape GitHub release pages with direct download URLs. 118 tests passing.
 - Phase 6 complete: `AppContext` facade + 40+ typed Tauri commands with `queue:event` forwarding and runtime-mutable engine options; React 19 frontend MVP (custom Tailwind 4 primitives, HashRouter, Zustand + TanStack Query, event bridge) covering Dashboard, Discover, Installed, Profiles, Queue, Environment, History, Settings and a Projects placeholder. 132 Rust tests + 42 frontend tests passing; `npm run build` clean.
+- Phase 7 complete: `ProjectService` (JSON project store, validated version pinning, project scanning with catalogue resolution, PowerShell + Bash activation script preview/generation with `{install_dir}` expansion and warnings), `AppContext` wrappers + 10 Tauri project commands, and a full Projects page (add/scan dialog with selectable suggestions, pin/unpin picker with installed-state badges, "Install pinned" plan review, script preview/copy/generate, remove confirm). 144 Rust tests + 47 frontend tests passing; `npm run build` clean.
 
 **Next Steps**:
-1. Implement Phase 7: projects (store + DB or JSON), per-project version pinning, `.devforge/activate.ps1` / `.devforge/activate.sh` script generation, project scanning, Projects page + commands; polish profiles/updates/history workflows.
-2. Phase 8: release build/packaging (Tauri bundle / NSIS), smoke-test built app, accessibility & keyboard polish, final docs.
+1. Phase 8: release build/packaging (Tauri bundle / NSIS), smoke-test built app, accessibility & keyboard polish, final docs.
 
 **Blockers**:
 - None. (macOS/Linux cannot be runtime-tested on this Windows machine; implementations will be compile-checked/best-effort.)

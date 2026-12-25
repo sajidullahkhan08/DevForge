@@ -10,6 +10,9 @@ import type {
   InstalledPackageView,
   PackageDefinition,
   PlanStep,
+  ProjectActivation,
+  ProjectConfig,
+  ProjectScanResult,
   QueueItemInfo,
   QueueSnapshot,
   SearchResponse,
@@ -264,6 +267,73 @@ export function makeEnvBackup(overrides: Partial<EnvBackupInfo> = {}): EnvBackup
     scope: 'user',
     createdAt: NOW,
     description: 'Before adding PATH entry',
+    ...overrides,
+  };
+}
+
+export function makeProject(overrides: Partial<ProjectConfig> = {}): ProjectConfig {
+  return {
+    id: 'proj-1',
+    name: 'demo-app',
+    path: 'C:\\dev\\demo-app',
+    pinnedVersions: { ripgrep: '16.0.0' },
+    createdAt: NOW,
+    updatedAt: NOW,
+    ...overrides,
+  };
+}
+
+export function makeProjectScan(overrides: Partial<ProjectScanResult> = {}): ProjectScanResult {
+  return {
+    path: 'C:\\dev\\new-app',
+    name: 'new-app',
+    detectedFiles: ['.nvmrc', 'Cargo.toml'],
+    suggestions: [
+      {
+        packageId: 'nodejs',
+        packageName: 'Node.js',
+        requestedVersion: '26',
+        resolvedVersion: '26.15.1',
+        latestVersion: '26.15.1',
+        source: '.nvmrc',
+        reason: 'Node.js version requested in .nvmrc',
+      },
+      {
+        packageId: 'rust',
+        packageName: 'Rust (rustup)',
+        requestedVersion: '',
+        resolvedVersion: '1.29.3',
+        latestVersion: '1.29.3',
+        source: 'Cargo.toml',
+        reason: 'Rust (rustup) detected via Cargo.toml',
+      },
+    ],
+    notes: [],
+    ...overrides,
+  };
+}
+
+export function makeProjectActivation(
+  overrides: Partial<ProjectActivation> = {},
+): ProjectActivation {
+  return {
+    projectId: 'proj-1',
+    generatedAt: NOW,
+    warnings: [],
+    scripts: [
+      {
+        platform: 'windows',
+        path: 'C:\\dev\\demo-app\\.devforge\\activate.ps1',
+        content:
+          "# DevForge Activation Script\n$DevForgeEntries = @(\n    'C:\\DevForge\\tools\\ripgrep\\16.0.0'\n)\n$env:PATH = \"$DevForgeEntry;$env:PATH\"\n",
+      },
+      {
+        platform: 'unix',
+        path: 'C:\\dev\\demo-app\\.devforge\\activate.sh',
+        content:
+          "#!/usr/bin/env bash\n# DevForge Activation Script\nexport PATH='/c/DevForge/tools/ripgrep/16.0.0':$PATH\n",
+      },
+    ],
     ...overrides,
   };
 }

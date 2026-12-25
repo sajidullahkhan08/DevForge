@@ -16,7 +16,7 @@ use crate::error::{AppError, Result};
 use crate::platform::{current_platform, Platform};
 use crate::services::{
     DetectionService, DiscoveryService, DownloadConfig, DownloadService, EnvironmentService,
-    InstallEngine, InstallEngineOptions, Planner, QueueService, RegistryService,
+    InstallEngine, InstallEngineOptions, Planner, ProjectService, QueueService, RegistryService,
     VerificationService,
 };
 use crate::storage::{ConfigService, Database};
@@ -24,9 +24,9 @@ use crate::types::{
     Activity, ActivityFilter, AppConfig, AppConfigPatch, Architecture, ChangeType,
     DashboardSummary, DetectionResult, EnvBackupInfo, EnvChange, EnvMutation, EnvPreview, EnvScope,
     InstallDispatch, InstallRequest, InstallationPlan, InstalledPackageView, OsFamily,
-    PackageCategory, PackageDefinition, PackageId, ProfileDefinition, QueueEvent, QueueItemInfo,
-    QueueSnapshot, RefreshResult, ReorderDirection, SearchResponse, SystemHealth, UpdateInfo,
-    VerificationRun,
+    PackageCategory, PackageDefinition, PackageId, ProfileDefinition, ProjectActivation,
+    ProjectConfig, ProjectScanResult, QueueEvent, QueueItemInfo, QueueSnapshot, RefreshResult,
+    ReorderDirection, SearchResponse, SystemHealth, UpdateInfo, VerificationRun,
 };
 use crate::utils::version::compare_versions;
 
@@ -45,6 +45,7 @@ pub struct AppContext {
     download: Arc<DownloadService>,
     install: Arc<InstallEngine>,
     queue: Arc<QueueService>,
+    projects: Arc<ProjectService>,
 }
 
 impl AppContext {
@@ -92,6 +93,7 @@ impl AppContext {
             options,
         ));
         let queue = Arc::new(QueueService::new(db.clone(), install.clone()));
+        let projects = Arc::new(ProjectService::new(&data_dir, registry.clone(), db.clone()));
 
         Ok(Self {
             data_dir,
@@ -107,6 +109,7 @@ impl AppContext {
             download,
             install,
             queue,
+            projects,
         })
     }
 
@@ -160,6 +163,20 @@ impl AppContext {
 
     pub fn queue(&self) -> &Arc<QueueService> {
         &self.queue
+    }
+
+    pub fn projects(&self) -> &Arc<ProjectService> {
+        &self.projects
+    }
+
+    /// Effective install root (mirrors the install engine's option fallback).
+    fn install_root(&self) -> PathBuf {
+        let cfg = self.config.get();
+        if cfg.install_dir.as_os_str().is_empty() {
+            self.data_dir.join("tools")
+        } else {
+            cfg.install_dir
+        }
     }
 
     /// Subscribe to queue progress/snapshot events.
@@ -550,6 +567,92 @@ impl AppContext {
 
     pub fn queue_reorder(&self, item_id: &str, direction: ReorderDirection) -> Result<()> {
         self.queue.reorder(item_id, direction)
+    }
+
+    // ---------------------------------------------------------------------
+    // Projects (version pinning & activation scripts)
+    // ---------------------------------------------------------------------
+
+    pub fn list_projects(&self) -> Result<Vec<ProjectConfig>> {
+        self.projects.list_projects()
+    }
+
+    pub fn project(&self, id: &str) -> Result<ProjectConfig> {
+        self.projects.get_project(id)
+    }
+
+    pub fn scan_project(&self, path: &Path) -> Result<ProjectScanResult> {
+        self.projects.scan(path)
+    }
+
+    pub fn create_project(&self, name: &str, path: &Path) -> Result<ProjectConfig> {
+        let project = self.projects.create_project(name, path)?;
+        self.record_project_activity("Created project", &project, None);
+        Ok(project)
+    }
+
+    pub fn delete_project(&self, id: &str) -> Result<()> {
+        let project = self.projects.get_project(id)?;
+        self.projects.delete_project(id)?;
+        self.record_project_activity("Removed project", &project, None);
+        Ok(())
+    }
+
+    pub fn pin_project_version(
+        &self,
+        id: &str,
+        package_id: &str,
+        version: &str,
+    ) -> Result<ProjectConfig> {
+        self.projects.pin_version(id, package_id, version)
+    }
+
+    pub fn unpin_project_version(&self, id: &str, package_id: &str) -> Result<ProjectConfig> {
+        self.projects.unpin_version(id, package_id)
+    }
+
+    /// Plan installing all pinned packages at their pinned versions.
+    pub fn project_plan(&self, id: &str) -> Result<InstallationPlan> {
+        let project = self.projects.get_project(id)?;
+        let requests = self.projects.plan_requests(id)?;
+        if requests.is_empty() {
+            return Err(AppError::Validation(format!(
+                "project '{}' has no pinned tools yet",
+                project.name
+            )));
+        }
+        self.plan(requests)
+    }
+
+    pub fn project_activation_preview(&self, id: &str) -> Result<ProjectActivation> {
+        self.projects.preview_activation(id, &self.install_root())
+    }
+
+    pub fn generate_project_scripts(&self, id: &str) -> Result<ProjectActivation> {
+        let project = self.projects.get_project(id)?;
+        let activation = self
+            .projects
+            .generate_scripts(&project.id, &self.install_root())?;
+        let summary = activation
+            .scripts
+            .iter()
+            .map(|s| s.path.to_string_lossy().to_string())
+            .collect::<Vec<_>>()
+            .join("; ");
+        self.record_project_activity("Generated activation scripts", &project, Some(summary));
+        Ok(activation)
+    }
+
+    fn record_project_activity(&self, verb: &str, project: &ProjectConfig, detail: Option<String>) {
+        let _ = self.db.add_activity(&Activity {
+            id: uuid::Uuid::new_v4().to_string(),
+            kind: "project".to_string(),
+            level: "info".to_string(),
+            title: format!("{verb}: {}", project.name),
+            message: detail,
+            package_id: None,
+            created_at: chrono::Utc::now(),
+        });
     }
 
     // ---------------------------------------------------------------------
@@ -1037,5 +1140,89 @@ mod tests {
         ctx.queue().remove(&a.id).unwrap();
         ctx.queue().pause().unwrap();
         assert!(ctx.queue_snapshot().unwrap().paused);
+    }
+
+    #[test]
+    fn project_workflow_creates_scans_pins_plans_and_generates_scripts() {
+        let (ctx, dir, _) = context();
+        let project_path = dir.path().join("sample-app");
+        std::fs::create_dir_all(&project_path).unwrap();
+        std::fs::write(project_path.join(".nvmrc"), "v26\n").unwrap();
+        std::fs::write(project_path.join("Cargo.toml"), "[package]\nname = \"x\"\n").unwrap();
+
+        let scan = ctx.scan_project(&project_path).unwrap();
+        assert_eq!(scan.name, "sample-app");
+        let node = scan
+            .suggestions
+            .iter()
+            .find(|s| s.package_id == "nodejs")
+            .unwrap();
+        assert_eq!(node.resolved_version.as_deref(), Some("26.15.1"));
+        assert!(scan.suggestions.iter().any(|s| s.package_id == "rust"));
+
+        let project = ctx.create_project("", &project_path).unwrap();
+        assert_eq!(project.name, "sample-app");
+        assert_eq!(ctx.list_projects().unwrap().len(), 1);
+        assert_eq!(ctx.project(&project.id).unwrap().id, project.id);
+        assert!(ctx.project("missing").is_err());
+
+        // Empty pins cannot be planned.
+        let err = ctx.project_plan(&project.id).unwrap_err();
+        assert!(matches!(err, AppError::Validation(_)));
+        assert!(err.to_string().contains("no pinned tools"));
+
+        let pinned = ctx
+            .pin_project_version(&project.id, "nodejs", "26.15.1")
+            .unwrap();
+        assert_eq!(
+            pinned.pinned_versions.get("nodejs").map(String::as_str),
+            Some("26.15.1")
+        );
+        let pinned = ctx
+            .pin_project_version(&project.id, "ripgrep", "16.0.0")
+            .unwrap();
+        assert_eq!(pinned.pinned_versions.len(), 2);
+
+        let plan = ctx.project_plan(&project.id).unwrap();
+        assert_eq!(plan.steps.len(), 2);
+        assert!(plan
+            .steps
+            .iter()
+            .any(|s| s.package_id.as_str() == "nodejs" && s.version.as_deref() == Some("26.15.1")));
+
+        // Preview does not write scripts; generation writes both files and logs activity.
+        let preview = ctx.project_activation_preview(&project.id).unwrap();
+        assert_eq!(preview.scripts.len(), 2);
+        assert!(preview.scripts.iter().all(|s| !s.path.exists()));
+        let generated = ctx.generate_project_scripts(&project.id).unwrap();
+        assert!(generated.scripts.iter().all(|s| s.path.exists()));
+        assert!(generated
+            .scripts
+            .iter()
+            .all(|s| s.path.starts_with(project.path.join(".devforge"))));
+        assert!(generated
+            .warnings
+            .iter()
+            .any(|w| w.contains("nodejs") && w.contains("not installed yet")));
+
+        let history = ctx.history(None).unwrap();
+        assert!(history.iter().any(|a| a.kind == "project"
+            && a.title.contains("Created project")
+            && a.title.contains("sample-app")));
+        assert!(history
+            .iter()
+            .any(|a| a.kind == "project" && a.title.contains("Generated activation scripts")));
+
+        let unpinned = ctx.unpin_project_version(&project.id, "ripgrep").unwrap();
+        assert_eq!(unpinned.pinned_versions.len(), 1);
+        ctx.delete_project(&project.id).unwrap();
+        assert!(ctx.list_projects().unwrap().is_empty());
+        assert!(ctx.delete_project(&project.id).is_err());
+        // Scripts remain on disk after removing the project record.
+        assert!(project.path.join(".devforge").join("activate.ps1").exists());
+        let history = ctx.history(None).unwrap();
+        assert!(history
+            .iter()
+            .any(|a| a.kind == "project" && a.title.contains("Removed project")));
     }
 }

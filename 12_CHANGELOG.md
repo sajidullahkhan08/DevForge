@@ -1,5 +1,38 @@
 # 12. Change Log
 
+## [2026-12-25] - Phase 7: Projects, Activation Scripts & Workflow Polish
+
+**Author**: AI Agent (OpenCode)
+**Type**: Feature
+**Module**: Projects / Commands / UI Renderer
+
+### Changes
+- Added project domain types (`types/project.rs`): `ScriptPlatform` (Windows/Unix), `ProjectConfig` (id, name, canonical path, `pinnedVersions` map), `ActivationScript`, `ProjectActivation` (both scripts + warnings), `ProjectSuggestion`, `ProjectScanResult`.
+- Added `ProjectService` (`services/projects.rs`):
+  - JSON store at `<data_dir>/projects.json` (atomic tmp+rename writes, sorted listing, corrupt files backed up as `projects.json.bak` and replaced with an empty list). Project paths are canonicalised (Windows verbatim prefix stripped) and duplicates rejected; empty names default to the folder name.
+  - Validated pinning/unpinning: package ids and versions must exist in the catalogue; re-pinning switches versions; `plan_requests` builds version-pinned install requests for the existing planner.
+  - Activation script generation: previews without side effects and writes `.devforge/activate.ps1` + `.devforge/activate.sh`. PATH entries come from the package's environment templates (`{install_dir}` expanded; for archive packages defaults to `<install_root>/<package_id>/<version>`, or the recorded install directory when the pinned version is the active installation). Unix entries use forward slashes and both scripts dedupe and check directories at runtime. Pinned variables are exported with safe PowerShell/Bash quoting. Pins that cannot map to a versioned directory (e.g. WinGet/OfficialInstaller without a matching active install), stale pins and not-yet-installed archive directories produce explicit warnings.
+  - Project scanning: detects `.nvmrc`, `.node-version`, `.python-version`, `rust-toolchain(.toml)`, `.tool-versions`, `go.mod` (`go` directive), `pyproject.toml` (`requires-python`) and manifest presence hints (`package.json`, `deno.json(c)`, `bun.lock(b)`, `requirements.txt`/`setup.py`, `Cargo.toml`, `build.zig`, `Dockerfile`, `uv.lock`); resolves exact or highest prefix-matching catalogue versions and falls back to the latest with notes for unmatched requests.
+- Wired projects into `AppContext` (list/get/scan/create/delete/pin/unpin/plan/activation preview/generate scripts, with project activity logging) and added 10 typed Tauri commands (`projects_list`, `project_get`, `project_scan`, `project_create`, `project_delete`, `project_pin_version`, `project_unpin_version`, `project_plan`, `project_activation_preview`, `project_generate_scripts`).
+- Replaced the Projects placeholder with a full page: project list + detail card, add-project dialog with folder scan and selectable suggested pins, package/version picker with pin/unpin and installed-version badges, "Install pinned" plan review through the shared `PlanDialog`, and a PowerShell/Bash activation script preview with warnings, clipboard copy, and Generate scripts action.
+- Added frontend command wrappers, types, query keys and a `useCatalogue` helper; added `ProjectsPage.test.tsx` (empty state, previews/generation/planning, pin/unpin, scan + create, delete confirm) and project test fixtures.
+
+### Files Created
+- `src-tauri/src/services/projects.rs`
+- `src/pages/ProjectsPage.test.tsx`
+
+### Files Modified
+- `src-tauri/src/types/project.rs`, `src-tauri/src/services/mod.rs`, `src-tauri/src/context.rs`, `src-tauri/src/commands.rs`, `src-tauri/src/lib.rs`
+- `src/lib/types.ts`, `src/lib/tauri.ts`, `src/hooks/useDevForge.ts`, `src/pages/ProjectsPage.tsx`, `src/test/fixtures.ts`
+
+### Verification
+- `cargo test --manifest-path src-tauri/Cargo.toml` - 144 tests passed.
+- `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings` - clean.
+- `npm run build` - TypeScript strict check + Vite production build passed.
+- `npm test` - 12 test files, 47 tests passed.
+
+---
+
 ## [2026-12-25] - Phase 6: Tauri Command Layer & React Frontend MVP
 
 **Author**: AI Agent (OpenCode)

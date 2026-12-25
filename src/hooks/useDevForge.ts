@@ -16,7 +16,10 @@ export const queryKeys = {
   envBackups: ['env', 'backups'] as const,
   envPath: (scope: string) => ['env', 'path', scope] as const,
   discovery: (query: string, category: string) => ['discovery', query, category] as const,
+  catalogue: ['discovery', '', 'all'] as const,
   package: (id: string) => ['package', id] as const,
+  projects: ['projects'] as const,
+  projectActivation: (id: string) => ['projects', id, 'activation'] as const,
 };
 
 /** Queue snapshot; refreshed on events by the app shell and polled as a safety net. */
@@ -54,4 +57,13 @@ export function usePackageName(id: string): string {
 export function usePackageLookup(id: string): PackageDefinition | null {
   const { data } = usePackage(id);
   return data ?? null;
+}
+
+/** The whole catalogue (used by pickers such as project version pinning). */
+export function useCatalogue() {
+  return useQuery({
+    queryKey: queryKeys.catalogue,
+    queryFn: () => commands.discovery.search('', null),
+    staleTime: 5 * 60 * 1000,
+  });
 }

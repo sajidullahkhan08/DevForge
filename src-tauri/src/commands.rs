@@ -16,8 +16,8 @@ use crate::types::{
     Activity, ActivityFilter, AppConfig, AppConfigPatch, DashboardSummary, DetectionResult,
     EnvBackupInfo, EnvMutation, EnvPreview, EnvScope, InstallDispatch, InstallRequest,
     InstallationPlan, InstalledPackageView, PackageCategory, PackageDefinition, ProfileDefinition,
-    QueueItemInfo, QueueSnapshot, RefreshResult, ReorderDirection, SearchResponse, SystemHealth,
-    UpdateInfo, VerificationRun,
+    ProjectActivation, ProjectConfig, ProjectScanResult, QueueItemInfo, QueueSnapshot,
+    RefreshResult, ReorderDirection, SearchResponse, SystemHealth, UpdateInfo, VerificationRun,
 };
 
 /// Structured error returned to the frontend (`kind` is machine-readable).
@@ -398,6 +398,94 @@ pub fn settings_update(
 #[tauri::command]
 pub fn settings_reset(state: State<'_, Arc<AppContext>>) -> CmdResult<AppConfig> {
     state.reset_settings().map_err(CommandError::from)
+}
+
+// -------------------------------------------------------------------------
+// Projects
+// -------------------------------------------------------------------------
+
+#[tauri::command]
+pub fn projects_list(state: State<'_, Arc<AppContext>>) -> CmdResult<Vec<ProjectConfig>> {
+    state.list_projects().map_err(CommandError::from)
+}
+
+#[tauri::command]
+pub fn project_get(state: State<'_, Arc<AppContext>>, id: String) -> CmdResult<ProjectConfig> {
+    state.project(&id).map_err(CommandError::from)
+}
+
+#[tauri::command]
+pub async fn project_scan(
+    state: State<'_, Arc<AppContext>>,
+    path: String,
+) -> CmdResult<ProjectScanResult> {
+    let ctx = ctx(&state);
+    blocking(move || ctx.scan_project(std::path::Path::new(&path))).await
+}
+
+#[tauri::command]
+pub async fn project_create(
+    state: State<'_, Arc<AppContext>>,
+    name: String,
+    path: String,
+) -> CmdResult<ProjectConfig> {
+    let ctx = ctx(&state);
+    blocking(move || ctx.create_project(&name, std::path::Path::new(&path))).await
+}
+
+#[tauri::command]
+pub fn project_delete(state: State<'_, Arc<AppContext>>, id: String) -> CmdResult<()> {
+    state.delete_project(&id).map_err(CommandError::from)
+}
+
+#[tauri::command]
+pub fn project_pin_version(
+    state: State<'_, Arc<AppContext>>,
+    id: String,
+    package_id: String,
+    version: String,
+) -> CmdResult<ProjectConfig> {
+    state
+        .pin_project_version(&id, &package_id, &version)
+        .map_err(CommandError::from)
+}
+
+#[tauri::command]
+pub fn project_unpin_version(
+    state: State<'_, Arc<AppContext>>,
+    id: String,
+    package_id: String,
+) -> CmdResult<ProjectConfig> {
+    state
+        .unpin_project_version(&id, &package_id)
+        .map_err(CommandError::from)
+}
+
+#[tauri::command]
+pub async fn project_plan(
+    state: State<'_, Arc<AppContext>>,
+    id: String,
+) -> CmdResult<InstallationPlan> {
+    let ctx = ctx(&state);
+    blocking(move || ctx.project_plan(&id)).await
+}
+
+#[tauri::command]
+pub async fn project_activation_preview(
+    state: State<'_, Arc<AppContext>>,
+    id: String,
+) -> CmdResult<ProjectActivation> {
+    let ctx = ctx(&state);
+    blocking(move || ctx.project_activation_preview(&id)).await
+}
+
+#[tauri::command]
+pub async fn project_generate_scripts(
+    state: State<'_, Arc<AppContext>>,
+    id: String,
+) -> CmdResult<ProjectActivation> {
+    let ctx = ctx(&state);
+    blocking(move || ctx.generate_project_scripts(&id)).await
 }
 
 // -------------------------------------------------------------------------

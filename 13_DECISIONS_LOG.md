@@ -354,3 +354,33 @@ Phase 6 needed a clean boundary between Tauri's thin command wrappers and the se
 1. **Tauri commands calling services directly** - rejected: duplicates orchestration and makes commands hard to test.
 2. **Polling only** - rejected: progress bars would feel laggy at 5-second intervals.
 3. **Radix UI primitives** - rejected in ADR-011; custom primitives cover the needed dialog/tabs/switch behaviour with accessible roles and keyboard handling.
+
+---
+
+## ADR-013: Project Store, Activation Scripts and Folder Scanning
+
+**Date**: 2026-12-25
+**Status**: Accepted
+**Deciders**: AI Agent (OpenCode)
+
+### Context
+Phase 7 needed per-project version pinning, `.devforge/activate.ps1` / `.devforge/activate.sh` generation, and project folder scanning. The spec proposed a `ProjectService` holding `Arc<AppContext>` (circular with the context owning services) and scripts that only listed pinned package names. Pins can reference both archive packages (which live in versioned directories under the managed install root) and WinGet/system installers (which do not), so script generation has to handle both cases and tell the user when a pin cannot produce a PATH entry.
+
+### Decision
+- Store projects in `<data_dir>/projects.json` rather than SQLite: project records carry a nested `packageId -> version` map and small counts, so a JSON store avoids a migration and join table. Writes are atomic (`projects.json.tmp` then rename); corrupt files are backed up as `projects.json.bak` and replaced with an empty list, matching `ConfigService` behaviour. `ProjectConfig` gains a UUID `id` so projects can be renamed without changing identity; `pinned_versions` is a `BTreeMap` for deterministic output.
+- `ProjectService` is constructed with `Arc<RegistryService>` and `Arc<Database>` (not `AppContext`), and `AppContext` exposes the command-facing project operations plus activity logging.
+- Project paths are canonicalised (stripping the Windows verbatim prefix) and duplicate paths are rejected. Pinning validates the package id and that the version exists in the catalogue; re-pinning switches versions. `plan_requests` feeds pinned versions into the existing planner, so the UI reuses `PlanDialog` for "Install pinned".
+- Generate both scripts for every project. PATH entries are derived from each package's environment path templates with `{install_dir}` expanded: for archive packages the directory is the active installation's directory when it matches the pinned version, otherwise `<install_root>/<package_id>/<version>`; if the directory does not exist yet the script warns at runtime and the preview reports a warning. Non-archive pins (WinGet/OfficialInstaller) only produce PATH entries when the active installation matches the pinned version, otherwise they are skipped with an explicit warning. Unix entries use forward slashes; PowerShell single-quote and Bash single-quote escaping are applied; variable names are validated. Scripts only modify the current session's `PATH`/variables and never write global state.
+- Previewing activation is side-effect free; generating writes `<project>/.devforge/activate.ps1` and `activate.sh` (executable bit on Unix) and records an activity. Removing a project deletes only the record, leaving generated scripts in place.
+- Scanning checks explicit version files first (`.nvmrc`, `.node-version`, `.python-version`, `rust-toolchain(.toml)`, `.tool-versions`), then manifest hints (`go.mod`, `pyproject.toml`, and presence of `package.json`, `deno.json(c)`, `bun.lock(b)`, `requirements.txt`/`setup.py`, `Cargo.toml`, `build.zig`, `Dockerfile`, `uv.lock`). Requested versions resolve exactly or by highest matching prefix in the catalogue; unmatched requests fall back to the latest catalogue version with a note. Suggestions are applied by the UI via create followed by sequential pin calls so partial pin failures can be reported without losing the created project.
+
+### Consequences
+**Positive**: No schema migration; project files are human-readable and portable; script generation explains rather than silently drops pins that cannot map to a versioned directory; the UI stays consistent by reusing the shared plan dialog; scanning is useful without locking users into a particular toolchain manager.
+
+**Negative**: Projects live outside SQLite, so backup/restore and cross-references are separate from the database; add-project pinning is not transactional (failed pins are reported in a warning toast after creation); Windows paths containing single quotes are escaped for PowerShell/Bash but unusual path characters remain the user's responsibility.
+
+### Alternatives Considered
+1. **SQLite `projects` + `project_pins` tables** - rejected for now: extra migration and CRUD for small, nested data with no query needs.
+2. **`ProjectService` holding `Arc<AppContext>`** - rejected: circular ownership and harder unit tests; narrow dependencies keep the service testable.
+3. **Embedding pinned versions in shell-specific `.env` files only** - rejected by the spec; explicit activation scripts are clearer and auditable.
+4. **Auto-generating scripts on every pin change** - rejected: writing to the user's repository should be explicit; the UI previews and requires "Generate scripts".

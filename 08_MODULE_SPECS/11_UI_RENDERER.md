@@ -188,9 +188,14 @@ src/components/
 - UI primitives are custom Tailwind CSS 4 components (no Radix): `Button`, `Card`, `Badge`, `Input`/`Select`/`Field`, `Switch`, `Progress`, `Dialog` (portal, focus trap, Escape/overlay close), `Tabs`, `Alert`, `EmptyState`, `Spinner`.
 - Theme: CSS variables in `:root` / `.dark`, mapped through `@theme inline`; `applyTheme` toggles the `dark` class and listens to `prefers-color-scheme` for `system`.
 - Data layer: TanStack Query (`retry: 1`, no refetch on focus, 5s queue snapshot poll) + `queue:event` Tauri event bridge that pushes progress into a Zustand store and invalidates caches; mutations toast via `sonner`.
-- Pages differ slightly from the original page list: `InstalledPage` handles verify/history/update/uninstall (no separate Version Manager page), `ProjectsPage` is a Phase 7 placeholder, and Profiles is a dedicated workflow page.
+- Pages differ slightly from the original page list: `InstalledPage` handles verify/history/update/uninstall (no separate Version Manager page), and Profiles is a dedicated workflow page.
 - Keyboard: `/` focuses Discover search, Ctrl/Cmd+B toggles the sidebar; dialogs handle Escape and Tab trapping; interactive controls expose accessible labels/roles.
 - `src/lib/types.ts` mirrors Rust's camelCase JSON shapes (`Activity.type`, tagged `EnvMutation`, `InstallState`, `QueueEvent`).
+
+### Phase 7 Implementation (2026-12-25)
+- `ProjectsPage` is now a full master-detail workflow: left project list, right detail card with pinned tools (catalogue names, version/installed-state badges, unpin, package/version picker), "Install pinned" (plans via `project_plan` and opens the shared `PlanDialog`), "Generate scripts", and a PowerShell/Bash activation script preview with warnings, clipboard copy and file paths.
+- Add-project dialog (`Scan folder` → selectable suggestions → create + sequential pins) uses `project_scan`, `project_create` and `project_pin_version`; removing a project requires confirmation and only deletes the record.
+- Frontend additions: `ProjectConfig` / `ProjectActivation` / `ProjectScanResult` types, `commands.projects.*` wrappers, `queryKeys.projects` / `projectActivation` / `catalogue`, and a `useCatalogue` query hook. Tests in `ProjectsPage.test.tsx` cover empty state, previews/generation/planning, pin/unpin, scan + create and delete confirmation.
 
 ### Original Reference
 - `../src/` - Original React frontend
@@ -223,8 +228,8 @@ src/components/
 - [x] Environment page
 - [x] Settings page
 - [x] Profiles page
-- [ ] Projects page (placeholder; implemented in Phase 7)
+- [x] Projects page
 - [x] Dark/light theme
 - [x] Keyboard navigation
 - [x] Accessibility
-- [x] Tests written (Vitest + Testing Library; 42 tests)
+- [x] Tests written (Vitest + Testing Library; 47 tests)

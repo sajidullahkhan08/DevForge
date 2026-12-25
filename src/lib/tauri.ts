@@ -22,6 +22,9 @@ import type {
   PackageCategory,
   PackageDefinition,
   ProfileDefinition,
+  ProjectActivation,
+  ProjectConfig,
+  ProjectScanResult,
   QueueItemInfo,
   QueueSnapshot,
   RefreshResult,
@@ -110,6 +113,24 @@ export const commands = {
     get: () => invoke<AppConfig>('settings_get'),
     update: (patch: AppConfigPatch) => invoke<AppConfig>('settings_update', { patch }),
     reset: () => invoke<AppConfig>('settings_reset'),
+  },
+
+  projects: {
+    list: () => invoke<ProjectConfig[]>('projects_list'),
+    get: (id: string) => invoke<ProjectConfig>('project_get', { id }),
+    scan: (path: string) => invoke<ProjectScanResult>('project_scan', { path }),
+    create: (name: string, path: string) =>
+      invoke<ProjectConfig>('project_create', { name, path }),
+    delete: (id: string) => invoke<void>('project_delete', { id }),
+    pinVersion: (id: string, packageId: string, version: string) =>
+      invoke<ProjectConfig>('project_pin_version', { id, packageId, version }),
+    unpinVersion: (id: string, packageId: string) =>
+      invoke<ProjectConfig>('project_unpin_version', { id, packageId }),
+    plan: (id: string) => invoke<InstallationPlan>('project_plan', { id }),
+    activationPreview: (id: string) =>
+      invoke<ProjectActivation>('project_activation_preview', { id }),
+    generateScripts: (id: string) =>
+      invoke<ProjectActivation>('project_generate_scripts', { id }),
   },
 
   history: {

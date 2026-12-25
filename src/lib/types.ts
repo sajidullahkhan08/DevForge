@@ -462,6 +462,50 @@ export interface AppConfig {
 
 export type AppConfigPatch = Partial<AppConfig>;
 
+// ---- Projects ------------------------------------------------------------
+
+export type ScriptPlatform = 'windows' | 'unix';
+
+export interface ProjectConfig {
+  id: string;
+  name: string;
+  path: string;
+  pinnedVersions: Record<string, string>;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ActivationScript {
+  platform: ScriptPlatform;
+  content: string;
+  path: string;
+}
+
+export interface ProjectActivation {
+  projectId: string;
+  scripts: ActivationScript[];
+  warnings: string[];
+  generatedAt: string;
+}
+
+export interface ProjectSuggestion {
+  packageId: string;
+  packageName: string;
+  requestedVersion: string;
+  resolvedVersion: string | null;
+  latestVersion: string | null;
+  source: string;
+  reason: string;
+}
+
+export interface ProjectScanResult {
+  path: string;
+  name: string;
+  suggestions: ProjectSuggestion[];
+  detectedFiles: string[];
+  notes: string[];
+}
+
 export interface CommandError {
   kind: string;
   message: string;
