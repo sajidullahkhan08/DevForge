@@ -179,12 +179,25 @@ pub enum InstallState {
 
 ## Status
 
-- [ ] Types defined
-- [ ] Planning implemented
-- [ ] Dependency resolution
-- [ ] Queue implemented
-- [ ] Download integration
-- [ ] Verification integration
+- [x] Types defined
+- [x] Planning implemented
+- [x] Dependency resolution
+- [x] Queue implemented
+- [x] Download integration
+- [x] Verification integration
+- [x] Archive extraction (zip, tar.gz, safety checks)
+- [x] WinGet install/uninstall via CLI
+- [x] Official installer execution
+- [x] Uninstall (archive + WinGet)
 - [ ] Tauri commands
 - [ ] Frontend integration
-- [ ] Tests written
+- [x] Tests written
+
+### Implementation Notes (2026-12-25)
+- `InstallEngine` (`services/install.rs`) runs preparing → download → extract/install → configure environment → verify → record. Downloads go to `<download_dir>/<pkg>-<version>-<filename>` and are reused when size + SHA-256 still match. Archive installs land in `<install_root>/<package_id>/<version>` with a single top-level archive folder stripped.
+- Verification failure removes the freshly extracted directory, records the failed verification run, and returns `VerificationFailed` without recording an installation. `auto_verify = false` records `verificationStatus = "unknown"` without running checks.
+- WinGet installs run `winget install --exact --id <id> --silent --accept-package-agreements --accept-source-agreements --disable-interactivity` (plus `installerArgs`); packages with `requiresAdmin` refuse to run when the process is not elevated. Official installers download and run with `installerArgs` (default `/S`; `.msi` via `msiexec /i ... /qn /norestart`); exit code 3010 is treated as success + restart.
+- `QueueService` (`services/queue.rs`) delegates each item to a `QueueExecutor` (the engine implements it). A single worker processes pending items in `position` order; broadcasts `QueueEvent::Progress` (flattened `InstallProgressEvent` + `kind: "progress"`) and `QueueEvent::Snapshot`. Running items are cancelled cooperatively through an `Arc<AtomicBool>` (download chunks and stage boundaries); long WinGet/installer subprocesses finish before cancellation takes effect. Queue items interrupted by shutdown are reset to pending on worker start.
+- Uninstall refuses to delete directories outside the configured install root; empty `<install_root>/<package_id>` folders are removed; environment PATH entries and variables declared by the package are removed.
+
+## Original Design Notes

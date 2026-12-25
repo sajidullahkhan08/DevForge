@@ -74,3 +74,17 @@ pub enum ReorderDirection {
     Up,
     Down,
 }
+
+/// Event emitted by the installation queue (progress for a running item, or a
+/// full snapshot whenever queue state changes).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+pub enum QueueEvent {
+    Progress {
+        #[serde(flatten)]
+        event: super::install::InstallProgressEvent,
+    },
+    Snapshot {
+        snapshot: QueueSnapshot,
+    },
+}

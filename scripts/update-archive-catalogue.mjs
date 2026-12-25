@@ -6,12 +6,16 @@ import path from 'node:path';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.resolve(__dirname, '../src-tauri/catalogue/archive.json');
-const UA = { 'User-Agent': 'devforge-catalogue-updater' };
+// The GitHub REST API is rate limited to 60 requests/hour unauthenticated, so
+// release metadata is scraped from the public release pages instead. GitHub
+// renders the full asset list (names, sizes and sha256 digests) in the
+// `/releases/expanded_assets/<tag>` fragment, and the direct download URLs
+// (`github.com/.../releases/download/...`) do not hit the API rate limit.
 
-const github = (repo) => `https://api.github.com/repos/${repo}/releases/latest`;
+const UA = { 'User-Agent': 'Mozilla/5.0 (compatible; devforge-catalogue-updater)' };
 
 const selectors = {
-  winX64: /x86_64-pc-windows-msvc\.zip$|windows-x64\.zip$|win-x64\.zip$/,
+  winX64: /x86_64-pc-windows-msvc\.zip$|[-_]windows-x64\.zip$|[-_]win-x64\.zip$/,
   linuxX64: /x86_64-unknown-linux-(musl|gnu)\.tar\.gz$|x86_64-unknown-linux-gnu\.zip$|linux-x64\.zip$|linux-amd64\.zip$|linux-x64\.tar\.gz$/,
   macX64: /x86_64-apple-darwin\.(tar\.gz|zip)$|darwin-x64\.(zip|tar\.gz)$/,
   macArm64: /aarch64-apple-darwin\.(tar\.gz|zip)$|darwin-aarch64\.zip$|darwin-arm64\.(zip|tar\.gz)$/,
@@ -33,17 +37,57 @@ function assetFor(os, arch, asset) {
   return {
     os,
     arch,
-    url: asset.url || asset.browser_download_url || asset.tarball,
+    url: asset.url,
     checksum,
     sizeBytes: asset.size ?? asset.sizeBytes ?? null,
   };
 }
 
+function escapeRegExp(s) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 async function fetchGithub(repo) {
-  const res = await fetch(github(repo), { headers: UA });
-  if (!res.ok) throw new Error(`GitHub ${repo}: HTTP ${res.status}`);
-  const data = await res.json();
-  return { tag: data.tag_name, assets: data.assets };
+  // 1. Resolve the latest tag from the redirect of /releases/latest.
+  const latest = await fetch(`https://github.com/${repo}/releases/latest`, {
+    headers: UA,
+    redirect: 'manual',
+  });
+  const location = latest.headers.get('location') || '';
+  const tagMatch = location.match(/\/releases\/tag\/([^/?#]+)$/);
+  if (!tagMatch) throw new Error(`GitHub ${repo}: could not resolve latest tag (${latest.status})`);
+  const tag = decodeURIComponent(tagMatch[1]);
+
+  // 2. Scrape the expanded assets fragment (paginated, 10 per page).
+  const assets = new Map();
+  for (let page = 1; page <= 20; page += 1) {
+    const url = `https://github.com/${repo}/releases/expanded_assets/${encodeURIComponent(tag)}?page=${page}`;
+    const res = await fetch(url, { headers: UA });
+    if (!res.ok) throw new Error(`GitHub ${repo}: expanded_assets HTTP ${res.status}`);
+    const html = await res.text();
+
+    const digestByFile = new Map();
+    for (const m of html.matchAll(/aria-label="Copy to clipboard digest for ([^"]+)"[^>]*?value="(sha256:[0-9a-f]{64})"/g)) {
+      digestByFile.set(m[1], m[2]);
+    }
+
+    let added = 0;
+    const hrefRe = new RegExp(`href="/${escapeRegExp(repo)}/releases/download/[^/"]+/([^"]+)"`, 'g');
+    for (const m of html.matchAll(hrefRe)) {
+      const filename = decodeURIComponent(m[1]);
+      if (assets.has(filename)) continue;
+      assets.set(filename, {
+        name: filename,
+        url: `https://github.com/${repo}/releases/download/${encodeURIComponent(tag)}/${encodeURIComponent(filename)}`,
+        digest: digestByFile.get(filename) || null,
+        size: null,
+      });
+      added += 1;
+    }
+    if (added === 0) break;
+  }
+  if (assets.size === 0) throw new Error(`GitHub ${repo}: no assets found for ${tag}`);
+  return { tag, assets: [...assets.values()] };
 }
 
 const ghPackages = [

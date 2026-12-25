@@ -644,20 +644,41 @@ mod tests {
     #[test]
     fn estimates_size_and_env_changes() {
         let p = planner();
-        let plan = p.plan(vec![req("ripgrep")]).unwrap();
+        // `go` publishes an archive size and a `bin` PATH entry.
+        let plan = p.plan(vec![req("go")]).unwrap();
         let step = &plan.steps[0];
-        assert_eq!(step.package_id.as_str(), "ripgrep");
-        assert_eq!(step.version.as_deref(), Some("16.0.0"));
-        assert!(step.estimated_size_bytes.is_some());
+        assert_eq!(step.package_id.as_str(), "go");
+        assert!(step.version.is_some());
+        assert!(
+            step.estimated_size_bytes.is_some(),
+            "go should have a published download size"
+        );
         assert_eq!(
             plan.total_estimated_size_bytes,
             step.estimated_size_bytes.unwrap()
         );
         assert!(step.environment_changes[0].starts_with("PATH += "));
+        assert!(
+            step.environment_changes[0].ends_with("bin"),
+            "go PATH entry should point at the bin directory: {:?}",
+            step.environment_changes
+        );
         assert!(step
             .verification_checks
             .iter()
-            .any(|c| c.contains("--version")));
+            .any(|c| c.contains("go version")));
+        assert!(plan.errors.is_empty(), "errors: {:?}", plan.errors);
+
+        // GitHub-hosted archives no longer publish a size; the planner warns
+        // instead of failing.
+        let plan = p.plan(vec![req("ripgrep")]).unwrap();
+        let step = &plan.steps[0];
+        assert_eq!(step.package_id.as_str(), "ripgrep");
+        assert!(step.estimated_size_bytes.is_none());
+        assert!(plan
+            .warnings
+            .iter()
+            .any(|w| w.contains("size of 'ripgrep' is unknown")));
         assert!(plan.errors.is_empty(), "errors: {:?}", plan.errors);
     }
 

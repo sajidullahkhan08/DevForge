@@ -136,9 +136,15 @@ impl DownloadService {
             }
         }
 
-        let response = self
-            .client
-            .get(&request.url)
+        let mut http_request = self.client.get(&request.url);
+        if request.url.starts_with("https://api.github.com/")
+            && request.url.contains("/releases/assets/")
+        {
+            // Legacy catalogue entries point at the GitHub API asset endpoint,
+            // which only returns the binary when octet-stream is requested.
+            http_request = http_request.header(reqwest::header::ACCEPT, "application/octet-stream");
+        }
+        let response = http_request
             .send()
             .await
             .map_err(|e| AppError::Network(e.to_string()))?;

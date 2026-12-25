@@ -1,5 +1,28 @@
 # 12. Change Log
 
+## [2026-12-25] - Phase 5: Installation Engine & Queue
+
+**Author**: AI Agent (OpenCode)
+**Type**: Feature
+**Module**: Installation / Queue / Archive / Catalogue
+
+### Changes
+- Added archive extraction (`services/archive.rs`): zip and tar.gz, content-sniffed format detection (extension-less URLs work), zip-slip / tar traversal protection, symlink/hardlink/special-file rejection, size and entry-count limits (8 GiB / 200k), single-root-folder stripping, atomic staging-directory swap so failures never leave half-extracted tools.
+- Added `InstallEngine` (`services/install.rs`): end-to-end pipeline producing `InstallProgressEvent`s — preparing → download (cached archive reuse when checksum + size match, SHA-256 verification via `DownloadService`) → extract → configure environment (PATH entries + variables, `{install_dir}` expansion) → verify (unless disabled; failed verification rolls back the extracted directory and records nothing as installed) → record installation/verification run/activity. Supports Archive, WinGet (CLI install with "already installed" handling, registry install-dir lookup), OfficialInstaller (exe/msi), Auto method selection, and uninstall (archive file + env cleanup with install-root containment guard, WinGet uninstall).
+- Added serialized `QueueService` (`services/queue.rs`): persistent SQLite queue with a single Tokio worker, `QueueExecutor` trait (implemented by `InstallEngine`, fakeable in tests), pause/resume, cancel (pending immediately; running via `Arc<AtomicBool>` checked by the downloader and at stage boundaries), retry (single + all failed), remove, reorder pending items, clear finished, dedupe by package, plan enqueueing (skips `Skip` steps), broadcast `QueueEvent` progress/snapshot stream, startup reset of stuck running items, failure activity logging, terminal progress events.
+- Updated catalogue updater (`scripts/update-archive-catalogue.mjs`): scrapes GitHub release pages (`/releases/latest` redirect + `/releases/expanded_assets/<tag>`) instead of the rate-limited REST API, producing direct `github.com/.../releases/download/...` URLs with real sha256 digests; fixed the Windows selector that matched `bun-darwin-x64.zip`. Regenerated `catalogue/archive.json` (11 archive packages, 4 platform assets each where available); verified a downloaded asset's SHA-256 against the catalogue.
+- `DownloadService` now sends `Accept: application/octet-stream` for legacy `api.github.com/.../releases/assets/...` URLs.
+
+### Files Created
+- `src-tauri/src/services/{archive,install,queue}.rs`
+
+### Verification
+- `cargo test --manifest-path src-tauri/Cargo.toml` — 118 tests passed.
+- `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings` — clean.
+- End-to-end hash check: `fd` Windows archive downloaded from the regenerated direct URL matches the catalogue SHA-256.
+
+---
+
 ## [2026-12-25] - Phase 4: Platform Layer, Detection, Verification & Environment
 
 **Author**: AI Agent (OpenCode)

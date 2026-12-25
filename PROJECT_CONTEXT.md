@@ -156,7 +156,7 @@ When you make a change:
 
 ## 9. Current State
 
-**Status**: Phase 5 - Installation Engine & Queue (in progress)
+**Status**: Phase 6 - Tauri Commands & Frontend MVP (in progress)
 **Last Updated**: 2026-12-25
 
 **Recent Changes**:
@@ -164,11 +164,12 @@ When you make a change:
 - Phase 2 complete: SQLite database (migrations, installations, verification runs, activities, queue) + JSON config service + streaming HTTPS download service with SHA-256 verification, retry and progress callbacks.
 - Phase 3 complete: discovery service (ranked identity-aware search, caching, refresh) and installation planner (dependency resolution, cycle detection, ordering, installed-aware actions, disk estimates).
 - Phase 4 complete: Win32 platform layer (registry env/services/admin), best-effort Unix platform, detection service with TTL cache, verification service with parallel checks + persistence, environment service with preview/apply/backup/revert. 89 tests passing.
+- Phase 5 complete: safe archive extraction (zip/tar.gz with traversal/symlink/size guards), install engine (download cache, extract, configure env, verify, record, rollback, WinGet/OfficialInstaller support, uninstall), serialized queue with progress events, pause/resume/cancel/retry/reorder, catalogue updater rewritten to scrape GitHub release pages with direct download URLs. 118 tests passing.
 
 **Next Steps**:
-1. Implement Phase 5: install engine (archive zip/tar.gz extraction with safety checks, WinGet CLI installs, env application, verification, DB recording) + serialized queue with progress events, cancel/retry/reorder.
-2. Implement Phase 6: full Tauri command layer + React frontend MVP.
-3. Phase 7-8: remaining features (projects/activation, profiles, history, updates, dashboard), release polish.
+1. Implement Phase 6: AppContext + full Tauri command layer (discovery, plan/install, queue, detection, environment, settings, history, profiles, system health) + event forwarding to frontend, then build the React frontend pages (dashboard, discovery, installed, profiles, queue, history, settings).
+2. Implement Phase 7: projects/activation scripts, profiles workflow, updates, activity history, polish.
+3. Phase 8: release build, packaging polish, final docs.
 
 **Blockers**:
 - None. (macOS/Linux cannot be runtime-tested on this Windows machine; implementations will be compile-checked/best-effort.)
