@@ -2,6 +2,7 @@
 
 pub mod error;
 pub mod services;
+pub mod storage;
 pub mod types;
 pub mod utils;
 

@@ -225,13 +225,16 @@ pub async fn download_all(
 
 ## Status
 
-- [ ] Types defined
-- [ ] Streaming download
-- [ ] Checksum verification
-- [ ] Progress reporting
-- [ ] Concurrent downloads
-- [ ] Proxy support
-- [ ] Retry logic
+- [x] Types defined
+- [x] Streaming download
+- [x] Checksum verification
+- [x] Progress reporting
+- [x] Concurrent downloads
+- [x] Proxy support
+- [x] Retry logic
 - [ ] Tauri commands
 - [ ] Frontend integration
-- [ ] Tests written
+- [x] Tests written
+
+### Implementation Notes (2026-12-25)
+- Implemented in `src-tauri/src/services/download.rs`. Downloads write to `<name>.part` and rename atomically after size/checksum verification. Retries (2) apply to network/IO errors only. Cancellation uses an `Arc<AtomicBool>` checked between chunks. Tauri event wiring happens with the command layer.

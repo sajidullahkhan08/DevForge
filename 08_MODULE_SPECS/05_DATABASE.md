@@ -130,9 +130,13 @@ pub fn migrate(conn: &Connection) -> Result<()> {
 
 ## Status
 
-- [ ] Schema defined
-- [ ] Migration system
-- [ ] CRUD operations
-- [ ] Indexes
+- [x] Schema defined
+- [x] Migration system
+- [x] CRUD operations
+- [x] Indexes
 - [ ] Backup/restore
-- [ ] Tests written
+- [x] Tests written
+
+### Implementation Notes (2026-12-25)
+- Implemented in `src-tauri/src/storage/database.rs`. Schema version 1 is applied via `PRAGMA user_version`.
+- `verification_runs` intentionally has no foreign key (`installations.package_id` is not unique) — only an index. `queue_items` adds `plan_id`, `is_dependency`, `error` and `attempts`; `installations` adds `env_status`.

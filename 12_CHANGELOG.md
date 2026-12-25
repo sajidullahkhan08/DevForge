@@ -1,5 +1,25 @@
 # 12. Change Log
 
+## [2026-12-25] - Phase 2: Storage, Config & Download Service
+
+**Author**: AI Agent (OpenCode)
+**Type**: Feature
+**Module**: Storage / Download
+
+### Changes
+- Added SQLite `Database` (`storage/database.rs`) with bundled SQLite, WAL mode, `user_version` migrations, and CRUD for installations (with automatic active-version management), verification runs, activities (filter + search + pagination) and queue items (positions, state transitions, clearing, startup reset).
+- Added `ConfigService` (`storage/config.rs`) that loads/sanitizes/patches/persists `config.json` atomically, creates defaults on first run, and backs up corrupt config files to `config.json.bak`.
+- Added `DownloadService` (`services/download.rs`): HTTPS-only streaming downloads via reqwest, SHA-256 verification, size verification, `.part` temp file + atomic rename, progress callback (bytes/percent/speed/ETA), retry with backoff, cancellation flag, semaphore-limited concurrent download helper, proxy support, and `sha256_file` helper.
+
+### Files Created
+- `src-tauri/src/storage/{mod,database,config}.rs`
+- `src-tauri/src/services/download.rs`
+
+### Verification
+- `cargo test --manifest-path src-tauri/Cargo.toml` — 37 tests passed.
+
+---
+
 ## [2026-12-25] - Phase 1: Core Domain, Utilities & Registry Catalogue
 
 **Author**: AI Agent (OpenCode)
