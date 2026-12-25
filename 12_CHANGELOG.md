@@ -1,5 +1,36 @@
 # 12. Change Log
 
+## [2026-12-25] - Phase 1: Core Domain, Utilities & Registry Catalogue
+
+**Author**: AI Agent (OpenCode)
+**Type**: Feature
+**Module**: Core types / Registry / Utilities
+
+### Changes
+- Added `AppError` error enum with categories and `Result<T>` alias.
+- Added shared domain types for package/registry, discovery, installation/planning, detection, environment, verification, download, project, settings/config, queue, activity/dashboard, and profiles. `PackageId` is a validated newtype with custom serde deserialization; all payload structs use camelCase JSON.
+- Added utilities: semver-aware version comparison with non-semver fallback, constraint matching, version extraction from command output; text normalization, fuzzy scoring and identity matching; PATH splitting/joining/dedupe/add/remove and `{install_dir}` template expansion.
+- Implemented `RegistryService`: loads embedded catalogue (archive + winget + profiles), validates HTTPS URLs, SHA-256 checksums, WinGet ids, env names, dependency/profile references; indexes by id; queries/search; external package file loading.
+- Authored curated starter catalogue of 19 packages:
+  - 11 verified archive packages with real multi-platform assets and SHA-256 checksums: ripgrep, fd, bat, Starship, Deno, Bun, uv, Ruff, Zig, Go, Node.js.
+  - 8 WinGet packages: Python 3.14, Git, VS Code, Temurin JDK 21, Rustup, Docker Desktop, PostgreSQL 17, PowerShell 7.
+  - 9 built-in profiles (Python, Node.js, Web, MERN, Java, C/C++, Database, Systems/CLI, Essentials).
+- Added `scripts/update-archive-catalogue.mjs` to regenerate archive package metadata/checksums from upstream release APIs.
+- Fixed `PackageId` serde validation and `semver` build-metadata precedence handling discovered by tests.
+
+### Files Created
+- `src-tauri/src/error.rs`
+- `src-tauri/src/types/*.rs` (14 files)
+- `src-tauri/src/utils/{mod,version,text,path}.rs`
+- `src-tauri/src/services/{mod,registry}.rs`
+- `src-tauri/catalogue/{archive,winget,profiles}.json`
+- `scripts/update-archive-catalogue.mjs`
+
+### Verification
+- `cargo test --manifest-path src-tauri/Cargo.toml` — 22 tests passed.
+
+---
+
 ## [2026-12-25] - Phase 0: Project Scaffold & Tooling
 
 **Author**: AI Agent (OpenCode)

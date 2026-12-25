@@ -1,0 +1,912 @@
+{
+  "packages": [
+    {
+      "id": "ripgrep",
+      "name": "ripgrep",
+      "category": "developerTool",
+      "description": "Fast line-oriented recursive search tool (rg) that respects .gitignore.",
+      "homepage": "https://github.com/BurntSushi/ripgrep",
+      "license": "MIT OR Unlicense",
+      "icon": "search",
+      "tags": [
+        "search",
+        "grep",
+        "cli"
+      ],
+      "aliases": [
+        "rg"
+      ],
+      "installationMethod": "archive",
+      "versions": [
+        {
+          "version": "16.0.0",
+          "isDefault": true,
+          "assets": [
+            {
+              "os": "windows",
+              "arch": "x64",
+              "url": "https://api.github.com/repos/BurntSushi/ripgrep/releases/assets/780739355",
+              "checksum": "sha256:f418ae83e63046a94a7b5f3a44bf3a169f66e689164856ecee02547131c73931",
+              "sizeBytes": 1782487
+            },
+            {
+              "os": "linux",
+              "arch": "x64",
+              "url": "https://api.github.com/repos/BurntSushi/ripgrep/releases/assets/780740424",
+              "checksum": "sha256:54268ab4643c00a290a29b0086066d64b3f56236dd805ec64629a86f9bd29fd0",
+              "sizeBytes": 2230229
+            },
+            {
+              "os": "macos",
+              "arch": "x64",
+              "url": "https://api.github.com/repos/BurntSushi/ripgrep/releases/assets/780739975",
+              "checksum": "sha256:aa9183b0e0bfac03c5818895ad18b75001c402d230063898abfe5a58cd413caa",
+              "sizeBytes": 1855282
+            },
+            {
+              "os": "macos",
+              "arch": "arm64",
+              "url": "https://api.github.com/repos/BurntSushi/ripgrep/releases/assets/780739338",
+              "checksum": "sha256:5a145656d5067144001bfce6648767fd3254599aa736f1ffdb7fb907760b8ca1",
+              "sizeBytes": 1750703
+            }
+          ]
+        }
+      ],
+      "environment": {
+        "pathEntries": [
+          "{install_dir}"
+        ],
+        "variables": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "command": "rg",
+            "args": [
+              "--version"
+            ],
+            "expectedOutput": "ripgrep",
+            "timeoutMs": 10000
+          }
+        ],
+        "files": [],
+        "registryKeys": [],
+        "services": []
+      },
+      "detection": {
+        "commands": [
+          "rg --version"
+        ],
+        "paths": [],
+        "registryKeys": [],
+        "services": []
+      }
+    },
+    {
+      "id": "fd",
+      "name": "fd",
+      "category": "developerTool",
+      "description": "Simple, fast and user-friendly alternative to find.",
+      "homepage": "https://github.com/sharkdp/fd",
+      "license": "MIT OR Apache-2.0",
+      "icon": "folder-search",
+      "tags": [
+        "find",
+        "search",
+        "cli"
+      ],
+      "aliases": [
+        "find"
+      ],
+      "installationMethod": "archive",
+      "versions": [
+        {
+          "version": "10.5.2",
+          "isDefault": true,
+          "assets": [
+            {
+              "os": "windows",
+              "arch": "x64",
+              "url": "https://api.github.com/repos/sharkdp/fd/releases/assets/719974267",
+              "checksum": "sha256:7edac75ef96b7e9a01ebb251a21ee86ea365a09adcfb865f1ec3346a906153b6",
+              "sizeBytes": 1564536
+            },
+            {
+              "os": "linux",
+              "arch": "x64",
+              "url": "https://api.github.com/repos/sharkdp/fd/releases/assets/719976098",
+              "checksum": "sha256:7e2d07fa2b8807642aaec67b7e2972a9fbe4db26fcb340a7372392db42b26694",
+              "sizeBytes": 1798931
+            },
+            {
+              "os": "macos",
+              "arch": "x64",
+              "url": "https://api.github.com/repos/sharkdp/fd/releases/assets/719975101",
+              "checksum": "sha256:0f02e6000a8c896cd254cf4dccc7da1e604e77a32c6783609eed5e4cb07785e3",
+              "sizeBytes": 1453160
+            },
+            {
+              "os": "macos",
+              "arch": "arm64",
+              "url": "https://api.github.com/repos/sharkdp/fd/releases/assets/719971048",
+              "checksum": "sha256:81bf98a16d3d7230e4a9123fcede243d71ea31a577113476ed43f1cdf4773162",
+              "sizeBytes": 1349389
+            }
+          ]
+        }
+      ],
+      "environment": {
+        "pathEntries": [
+          "{install_dir}"
+        ],
+        "variables": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "command": "fd",
+            "args": [
+              "--version"
+            ],
+            "expectedOutput": "fd",
+            "timeoutMs": 10000
+          }
+        ],
+        "files": [],
+        "registryKeys": [],
+        "services": []
+      },
+      "detection": {
+        "commands": [
+          "fd --version"
+        ],
+        "paths": [],
+        "registryKeys": [],
+        "services": []
+      }
+    },
+    {
+      "id": "bat",
+      "name": "bat",
+      "category": "developerTool",
+      "description": "Cat clone with syntax highlighting and Git integration.",
+      "homepage": "https://github.com/sharkdp/bat",
+      "license": "MIT OR Apache-2.0",
+      "icon": "file-text",
+      "tags": [
+        "cat",
+        "syntax",
+        "cli"
+      ],
+      "aliases": [
+        "cat"
+      ],
+      "installationMethod": "archive",
+      "versions": [
+        {
+          "version": "0.27.0",
+          "isDefault": true,
+          "assets": [
+            {
+              "os": "windows",
+              "arch": "x64",
+              "url": "https://api.github.com/repos/sharkdp/bat/releases/assets/803668054",
+              "checksum": "sha256:3c0b0a9765bd4679de82a1f2772c522025eea5a1de5f7b97c6fa119c25721b1b",
+              "sizeBytes": 4014447
+            },
+            {
+              "os": "linux",
+              "arch": "x64",
+              "url": "https://api.github.com/repos/sharkdp/bat/releases/assets/803660760",
+              "checksum": "sha256:350b244087c555d316f82c3c2ee45e3273b4dac2530890be892452eb8aa3d22c",
+              "sizeBytes": 4053773
+            },
+            {
+              "os": "macos",
+              "arch": "x64",
+              "url": "https://api.github.com/repos/sharkdp/bat/releases/assets/803676239",
+              "checksum": "sha256:29029a4aaecef1ec873aa319047bf70803026bd3eaff664011fff650f73355f9",
+              "sizeBytes": 3875446
+            },
+            {
+              "os": "macos",
+              "arch": "arm64",
+              "url": "https://api.github.com/repos/sharkdp/bat/releases/assets/803663887",
+              "checksum": "sha256:3bd50d70e1a2c52c57b4ffaaee3113595ec970604bf1b4e2e0992e3e1752c23b",
+              "sizeBytes": 3720532
+            }
+          ]
+        }
+      ],
+      "environment": {
+        "pathEntries": [
+          "{install_dir}"
+        ],
+        "variables": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "command": "bat",
+            "args": [
+              "--version"
+            ],
+            "expectedOutput": "bat",
+            "timeoutMs": 10000
+          }
+        ],
+        "files": [],
+        "registryKeys": [],
+        "services": []
+      },
+      "detection": {
+        "commands": [
+          "bat --version"
+        ],
+        "paths": [],
+        "registryKeys": [],
+        "services": []
+      }
+    },
+    {
+      "id": "starship",
+      "name": "Starship",
+      "category": "utility",
+      "description": "Minimal, fast and customizable cross-shell prompt.",
+      "homepage": "https://starship.rs",
+      "license": "ISC",
+      "icon": "rocket",
+      "tags": [
+        "prompt",
+        "shell",
+        "cli"
+      ],
+      "aliases": [
+        "starship prompt"
+      ],
+      "installationMethod": "archive",
+      "versions": [
+        {
+          "version": "1.28.1",
+          "isDefault": true,
+          "assets": [
+            {
+              "os": "windows",
+              "arch": "x64",
+              "url": "https://api.github.com/repos/starship/starship/releases/assets/907013854",
+              "checksum": "sha256:902e7e321b0021e88a27d4faabd0d04798346a18721b857f139ef62e2d532601",
+              "sizeBytes": 5464282
+            },
+            {
+              "os": "linux",
+              "arch": "x64",
+              "url": "https://api.github.com/repos/starship/starship/releases/assets/907013954",
+              "checksum": "sha256:e37c84a07c3ed34da273934c2474380ddac1f1c67a6593051e8a938b04e3e168",
+              "sizeBytes": 5508383
+            },
+            {
+              "os": "macos",
+              "arch": "x64",
+              "url": "https://api.github.com/repos/starship/starship/releases/assets/907013799",
+              "checksum": "sha256:d889ede64e6adfc030c3c096ba876f36ac2f9ccbf65e77a97541720ebb300f7e",
+              "sizeBytes": 5002067
+            },
+            {
+              "os": "macos",
+              "arch": "arm64",
+              "url": "https://api.github.com/repos/starship/starship/releases/assets/907013563",
+              "checksum": "sha256:96fa6d873e164a4a426bdf4189858c6b8ccf7d29375ca2f5b2e6f8082509c8e5",
+              "sizeBytes": 4456110
+            }
+          ]
+        }
+      ],
+      "environment": {
+        "pathEntries": [
+          "{install_dir}"
+        ],
+        "variables": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "command": "starship",
+            "args": [
+              "--version"
+            ],
+            "expectedOutput": "starship",
+            "timeoutMs": 10000
+          }
+        ],
+        "files": [],
+        "registryKeys": [],
+        "services": []
+      },
+      "detection": {
+        "commands": [
+          "starship --version"
+        ],
+        "paths": [],
+        "registryKeys": [],
+        "services": []
+      }
+    },
+    {
+      "id": "deno",
+      "name": "Deno",
+      "category": "runtime",
+      "description": "Secure JavaScript and TypeScript runtime with built-in tooling.",
+      "homepage": "https://deno.com",
+      "license": "MIT",
+      "icon": "shield",
+      "tags": [
+        "javascript",
+        "typescript",
+        "runtime"
+      ],
+      "aliases": [
+        "deno js"
+      ],
+      "installationMethod": "archive",
+      "versions": [
+        {
+          "version": "2.9.10",
+          "isDefault": true,
+          "assets": [
+            {
+              "os": "windows",
+              "arch": "x64",
+              "url": "https://api.github.com/repos/denoland/deno/releases/assets/921740181",
+              "checksum": "sha256:a450f28de01bcad49005eb4a1963883e871c19a0a1f642292882e5d079f3482d",
+              "sizeBytes": 44231544
+            },
+            {
+              "os": "linux",
+              "arch": "x64",
+              "url": "https://api.github.com/repos/denoland/deno/releases/assets/921885779",
+              "checksum": "sha256:8ce63c0f2940d01c56d01c24669876398f2308ace98791f0648e882e09cb2b63",
+              "sizeBytes": 43006120
+            },
+            {
+              "os": "macos",
+              "arch": "x64",
+              "url": "https://api.github.com/repos/denoland/deno/releases/assets/922068803",
+              "checksum": "sha256:23cf3f22b41bed39eb3b417f75420125241a6813f82d2e13c582b3d7da54f26c",
+              "sizeBytes": 44117220
+            },
+            {
+              "os": "macos",
+              "arch": "arm64",
+              "url": "https://api.github.com/repos/denoland/deno/releases/assets/922222134",
+              "checksum": "sha256:ca251cc3a3e5372d6e3e45fe897f618b85b810996d23397d5c07c2581e7d0b85",
+              "sizeBytes": 39611127
+            }
+          ]
+        }
+      ],
+      "environment": {
+        "pathEntries": [
+          "{install_dir}"
+        ],
+        "variables": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "command": "deno",
+            "args": [
+              "--version"
+            ],
+            "expectedOutput": "deno",
+            "timeoutMs": 10000
+          }
+        ],
+        "files": [],
+        "registryKeys": [],
+        "services": []
+      },
+      "detection": {
+        "commands": [
+          "deno --version"
+        ],
+        "paths": [],
+        "registryKeys": [],
+        "services": []
+      }
+    },
+    {
+      "id": "bun",
+      "name": "Bun",
+      "category": "runtime",
+      "description": "Fast all-in-one JavaScript runtime, bundler, test runner and package manager.",
+      "homepage": "https://bun.sh",
+      "license": "MIT",
+      "icon": "zap",
+      "tags": [
+        "javascript",
+        "typescript",
+        "runtime",
+        "package-manager"
+      ],
+      "aliases": [
+        "bun js"
+      ],
+      "installationMethod": "archive",
+      "versions": [
+        {
+          "version": "1.5.0",
+          "isDefault": true,
+          "assets": [
+            {
+              "os": "windows",
+              "arch": "x64",
+              "url": "https://api.github.com/repos/oven-sh/bun/releases/assets/900958534",
+              "checksum": "sha256:02fc11bf84ae4fc0ff8b63e744f4e25599a277109e144f65b0e2f491bc9e29d5",
+              "sizeBytes": 72715881
+            },
+            {
+              "os": "linux",
+              "arch": "x64",
+              "url": "https://api.github.com/repos/oven-sh/bun/releases/assets/900958804",
+              "checksum": "sha256:a88270d43012c3dd0bf41f1977af753851c383b179c889ae1dba822c43533b8e",
+              "sizeBytes": 79855488
+            },
+            {
+              "os": "macos",
+              "arch": "x64",
+              "url": "https://api.github.com/repos/oven-sh/bun/releases/assets/900958534",
+              "checksum": "sha256:02fc11bf84ae4fc0ff8b63e744f4e25599a277109e144f65b0e2f491bc9e29d5",
+              "sizeBytes": 72715881
+            },
+            {
+              "os": "macos",
+              "arch": "arm64",
+              "url": "https://api.github.com/repos/oven-sh/bun/releases/assets/900958532",
+              "checksum": "sha256:f194c2c97c18cf3b1e55b5be86bcc6f31d8fb614e196da266986df44027e6e67",
+              "sizeBytes": 67869248
+            }
+          ]
+        }
+      ],
+      "environment": {
+        "pathEntries": [
+          "{install_dir}"
+        ],
+        "variables": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "command": "bun",
+            "args": [
+              "--version"
+            ],
+            "timeoutMs": 10000
+          }
+        ],
+        "files": [],
+        "registryKeys": [],
+        "services": []
+      },
+      "detection": {
+        "commands": [
+          "bun --version"
+        ],
+        "paths": [],
+        "registryKeys": [],
+        "services": []
+      }
+    },
+    {
+      "id": "uv",
+      "name": "uv",
+      "category": "developerTool",
+      "description": "Extremely fast Python package and project manager written in Rust.",
+      "homepage": "https://docs.astral.sh/uv",
+      "license": "MIT OR Apache-2.0",
+      "icon": "package",
+      "tags": [
+        "python",
+        "package-manager",
+        "pip"
+      ],
+      "aliases": [
+        "uv python"
+      ],
+      "installationMethod": "archive",
+      "versions": [
+        {
+          "version": "0.14.0",
+          "isDefault": true,
+          "assets": [
+            {
+              "os": "windows",
+              "arch": "x64",
+              "url": "https://api.github.com/repos/astral-sh/uv/releases/assets/898258082",
+              "checksum": "sha256:4599e5fcab7f4eb1c1524c2ead0a95f825971b5d32015cdc22477193b4b7e27f",
+              "sizeBytes": 15809813
+            },
+            {
+              "os": "linux",
+              "arch": "x64",
+              "url": "https://api.github.com/repos/astral-sh/uv/releases/assets/898258131",
+              "checksum": "sha256:faea6f7a44be208b108a0356a889cad02491e558920276c8622cf8c9d2caca08",
+              "sizeBytes": 19079478
+            },
+            {
+              "os": "macos",
+              "arch": "x64",
+              "url": "https://api.github.com/repos/astral-sh/uv/releases/assets/898258066",
+              "checksum": "sha256:07fdb9ee2c47f75a690aa112499a47795d16f4d4c6003e1fb039d129a7f75f45",
+              "sizeBytes": 17705571
+            },
+            {
+              "os": "macos",
+              "arch": "arm64",
+              "url": "https://api.github.com/repos/astral-sh/uv/releases/assets/898257654",
+              "checksum": "sha256:9f29a3f22aff771cb5695eb5e3f77e359177e6d09ea0278b0aa3928ec6b63fb1",
+              "sizeBytes": 14761448
+            }
+          ]
+        }
+      ],
+      "environment": {
+        "pathEntries": [
+          "{install_dir}"
+        ],
+        "variables": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "command": "uv",
+            "args": [
+              "--version"
+            ],
+            "expectedOutput": "uv",
+            "timeoutMs": 10000
+          }
+        ],
+        "files": [],
+        "registryKeys": [],
+        "services": []
+      },
+      "detection": {
+        "commands": [
+          "uv --version"
+        ],
+        "paths": [],
+        "registryKeys": [],
+        "services": []
+      }
+    },
+    {
+      "id": "ruff",
+      "name": "Ruff",
+      "category": "developerTool",
+      "description": "Extremely fast Python linter and code formatter.",
+      "homepage": "https://docs.astral.sh/ruff",
+      "license": "MIT",
+      "icon": "check-check",
+      "tags": [
+        "python",
+        "linter",
+        "formatter"
+      ],
+      "aliases": [
+        "ruff python lint"
+      ],
+      "installationMethod": "archive",
+      "versions": [
+        {
+          "version": "0.17.8",
+          "isDefault": true,
+          "assets": [
+            {
+              "os": "windows",
+              "arch": "x64",
+              "url": "https://api.github.com/repos/astral-sh/ruff/releases/assets/896881727",
+              "checksum": "sha256:ed862f3aa59beac013c20006dc283b2b8db9ffe2eae04d2fbe36e2ada9c2bed0",
+              "sizeBytes": 10436119
+            },
+            {
+              "os": "linux",
+              "arch": "x64",
+              "url": "https://api.github.com/repos/astral-sh/ruff/releases/assets/896881777",
+              "checksum": "sha256:fdd7fac9ac7658db5c045c6683438e08e3f524f9bad68ed7e898b96e3915b96e",
+              "sizeBytes": 10459518
+            },
+            {
+              "os": "macos",
+              "arch": "x64",
+              "url": "https://api.github.com/repos/astral-sh/ruff/releases/assets/896881698",
+              "checksum": "sha256:5e195932481573e33ff329a081bf115d0f6aa551d81375810e6a23dcdedf6fb4",
+              "sizeBytes": 10179737
+            },
+            {
+              "os": "macos",
+              "arch": "arm64",
+              "url": "https://api.github.com/repos/astral-sh/ruff/releases/assets/896881325",
+              "checksum": "sha256:4a03725c823daa642e533db3a50b8d76b11149626ec39b0bcc1ad4b356704f5b",
+              "sizeBytes": 9501900
+            }
+          ]
+        }
+      ],
+      "environment": {
+        "pathEntries": [
+          "{install_dir}"
+        ],
+        "variables": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "command": "ruff",
+            "args": [
+              "--version"
+            ],
+            "expectedOutput": "ruff",
+            "timeoutMs": 10000
+          }
+        ],
+        "files": [],
+        "registryKeys": [],
+        "services": []
+      },
+      "detection": {
+        "commands": [
+          "ruff --version"
+        ],
+        "paths": [],
+        "registryKeys": [],
+        "services": []
+      }
+    },
+    {
+      "id": "zig",
+      "name": "Zig",
+      "category": "compiler",
+      "description": "General-purpose programming language and toolchain for maintaining robust, optimal and reusable software.",
+      "homepage": "https://ziglang.org",
+      "license": "MIT",
+      "icon": "hammer",
+      "tags": [
+        "compiler",
+        "c",
+        "c++",
+        "zig",
+        "toolchain"
+      ],
+      "aliases": [
+        "zig cc"
+      ],
+      "installationMethod": "archive",
+      "platforms": [
+        "windows"
+      ],
+      "versions": [
+        {
+          "version": "0.17.1",
+          "isDefault": true,
+          "assets": [
+            {
+              "os": "windows",
+              "arch": "x64",
+              "url": "https://ziglang.org/download/0.17.1/zig-x86_64-windows-0.17.1.zip",
+              "checksum": "sha256:b03f477a1943673e02aca0f570e8030dffd536ce1f45cbc4d3326ec31159562e",
+              "sizeBytes": 100343666
+            }
+          ]
+        }
+      ],
+      "environment": {
+        "pathEntries": [
+          "{install_dir}"
+        ],
+        "variables": []
+      },
+      "verification": {
+        "commands": [
+          {
+            "command": "zig",
+            "args": [
+              "version"
+            ],
+            "timeoutMs": 10000
+          }
+        ],
+        "files": [],
+        "registryKeys": [],
+        "services": []
+      },
+      "detection": {
+        "commands": [
+          "zig version"
+        ],
+        "paths": [],
+        "registryKeys": [],
+        "services": []
+      }
+    },
+    {
+      "id": "go",
+      "name": "Go",
+      "category": "language",
+      "description": "Go programming language toolchain (compiler, standard library and tooling).",
+      "homepage": "https://go.dev",
+      "license": "BSD-3-Clause",
+      "icon": "hexagon",
+      "tags": [
+        "language",
+        "golang",
+        "compiler"
+      ],
+      "aliases": [
+        "golang"
+      ],
+      "installationMethod": "archive",
+      "versions": [
+        {
+          "version": "1.27.5",
+          "isDefault": true,
+          "assets": [
+            {
+              "os": "windows",
+              "arch": "x64",
+              "url": "https://go.dev/dl/go1.27.5.windows-amd64.zip",
+              "checksum": "sha256:d32fac0b088b92c35df5c230fd5e8a71f3b68c5196c5c53dd349cbcb989e1847",
+              "sizeBytes": 79174232
+            },
+            {
+              "os": "linux",
+              "arch": "x64",
+              "url": "https://go.dev/dl/go1.27.5.linux-amd64.tar.gz",
+              "checksum": "sha256:174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91",
+              "sizeBytes": 70771336
+            },
+            {
+              "os": "macos",
+              "arch": "arm64",
+              "url": "https://go.dev/dl/go1.27.5.darwin-arm64.tar.gz",
+              "checksum": "sha256:fc3e42ad253316ca380b8c79650e5949a2070035240bcba14020400eef19d2b0",
+              "sizeBytes": 68324942
+            },
+            {
+              "os": "macos",
+              "arch": "x64",
+              "url": "https://go.dev/dl/go1.27.5.darwin-amd64.tar.gz",
+              "checksum": "sha256:830cfc7aa9cac957f03908131bee2a0e0e5d5b22f1596e2b5dcdd8740e1ee597",
+              "sizeBytes": 71849432
+            }
+          ]
+        }
+      ],
+      "environment": {
+        "pathEntries": [
+          "{install_dir}/bin"
+        ],
+        "variables": [],
+        "unixPathEntries": null
+      },
+      "verification": {
+        "commands": [
+          {
+            "command": "go",
+            "args": [
+              "version"
+            ],
+            "expectedOutput": "go version",
+            "timeoutMs": 15000
+          }
+        ],
+        "files": [],
+        "registryKeys": [],
+        "services": []
+      },
+      "detection": {
+        "commands": [
+          "go version"
+        ],
+        "paths": [],
+        "registryKeys": [],
+        "services": []
+      }
+    },
+    {
+      "id": "nodejs",
+      "name": "Node.js",
+      "category": "runtime",
+      "description": "JavaScript runtime built on V8, bundled with npm. LTS release.",
+      "homepage": "https://nodejs.org",
+      "license": "MIT",
+      "icon": "hexagon",
+      "tags": [
+        "javascript",
+        "runtime",
+        "npm",
+        "node"
+      ],
+      "aliases": [
+        "node",
+        "npm"
+      ],
+      "installationMethod": "archive",
+      "versions": [
+        {
+          "version": "26.15.1",
+          "isDefault": true,
+          "assets": [
+            {
+              "os": "windows",
+              "arch": "x64",
+              "url": "https://nodejs.org/dist/v26.15.1/node-v26.15.1-win-x64.zip",
+              "checksum": "sha256:d2547f11d5f9b9d227c73ae32ce7c47ea9acfdf1fe77421268909c5e0c37de1e",
+              "sizeBytes": null
+            },
+            {
+              "os": "linux",
+              "arch": "x64",
+              "url": "https://nodejs.org/dist/v26.15.1/node-v26.15.1-linux-x64.tar.gz",
+              "checksum": "sha256:1866b4e5a0116e006cdffd40c32980429760613406df18fa5e8900efd0a662cd",
+              "sizeBytes": null
+            },
+            {
+              "os": "macos",
+              "arch": "x64",
+              "url": "https://nodejs.org/dist/v26.15.1/node-v26.15.1-darwin-x64.tar.gz",
+              "checksum": "sha256:e03baed9ebdf74d98987bff133984d3546458ace517fe6669c6e995ff0c61a32",
+              "sizeBytes": null
+            },
+            {
+              "os": "macos",
+              "arch": "arm64",
+              "url": "https://nodejs.org/dist/v26.15.1/node-v26.15.1-darwin-arm64.tar.gz",
+              "checksum": "sha256:61736b6519adcc3142aba5a7cffe0763cd750f96b58a27ea4c95f109d9fe6515",
+              "sizeBytes": null
+            }
+          ]
+        }
+      ],
+      "environment": {
+        "pathEntries": [
+          "{install_dir}"
+        ],
+        "variables": [],
+        "unixPathEntries": [
+          "{install_dir}/bin"
+        ]
+      },
+      "verification": {
+        "commands": [
+          {
+            "command": "node",
+            "args": [
+              "--version"
+            ],
+            "timeoutMs": 10000
+          },
+          {
+            "command": "npm",
+            "args": [
+              "--version"
+            ],
+            "timeoutMs": 15000
+          }
+        ],
+        "files": [],
+        "registryKeys": [],
+        "services": []
+      },
+      "detection": {
+        "commands": [
+          "node --version"
+        ],
+        "paths": [],
+        "registryKeys": [],
+        "services": []
+      }
+    }
+  ]
+}

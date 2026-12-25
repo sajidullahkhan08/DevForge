@@ -1,0 +1,231 @@
+{
+  "packages": [
+    {
+      "id": "python",
+      "name": "Python",
+      "description": "Python programming language runtime with pip and the py launcher (WinGet: Python.Python.3.14).",
+      "category": "language",
+      "icon": "code",
+      "homepage": "https://www.python.org",
+      "license": "PSF-2.0",
+      "installationMethod": "winget",
+      "wingetId": "Python.Python.3.14",
+      "platforms": ["windows"],
+      "architectures": ["x64", "arm64"],
+      "tags": ["language", "python", "scripting", "pip"],
+      "aliases": ["python3", "py"],
+      "versions": [{ "version": "3.14.11", "isDefault": true }],
+      "detection": {
+        "commands": ["python --version"],
+        "paths": [],
+        "registryKeys": ["HKCU\\Software\\Python\\PythonCore\\3.14", "HKLM\\Software\\Python\\PythonCore\\3.14"],
+        "services": []
+      },
+      "verification": {
+        "commands": [{ "command": "python", "args": ["--version"], "expectedOutput": "Python 3.14", "timeoutMs": 10000 }],
+        "files": [],
+        "registryKeys": [],
+        "services": []
+      }
+    },
+    {
+      "id": "git",
+      "name": "Git",
+      "description": "Distributed version control system (WinGet: Git.Git).",
+      "category": "developerTool",
+      "icon": "git-branch",
+      "homepage": "https://git-scm.com",
+      "license": "GPL-2.0-only",
+      "installationMethod": "winget",
+      "wingetId": "Git.Git",
+      "platforms": ["windows"],
+      "architectures": ["x64", "arm64"],
+      "tags": ["vcs", "git", "cli"],
+      "aliases": ["git scm"],
+      "versions": [{ "version": "2.56.1.2", "isDefault": true }],
+      "detection": {
+        "commands": ["git --version"],
+        "paths": [],
+        "registryKeys": [],
+        "services": []
+      },
+      "verification": {
+        "commands": [{ "command": "git", "args": ["--version"], "expectedOutput": "git version", "timeoutMs": 10000 }],
+        "files": [],
+        "registryKeys": [],
+        "services": []
+      }
+    },
+    {
+      "id": "vscode",
+      "name": "Visual Studio Code",
+      "description": "Lightweight but powerful source code editor (WinGet: Microsoft.VisualStudioCode).",
+      "category": "developerTool",
+      "icon": "code-2",
+      "homepage": "https://code.visualstudio.com",
+      "license": "MIT",
+      "installationMethod": "winget",
+      "wingetId": "Microsoft.VisualStudioCode",
+      "platforms": ["windows"],
+      "architectures": ["x64", "arm64"],
+      "tags": ["editor", "ide", "vscode"],
+      "aliases": ["vs code", "code"],
+      "versions": [{ "version": "1.151.1", "isDefault": true }],
+      "detection": {
+        "commands": ["code --version"],
+        "paths": [],
+        "registryKeys": [],
+        "services": []
+      },
+      "verification": {
+        "commands": [{ "command": "code", "args": ["--version"], "timeoutMs": 10000 }],
+        "files": [],
+        "registryKeys": [],
+        "services": []
+      }
+    },
+    {
+      "id": "java",
+      "name": "Java (Temurin JDK 21)",
+      "description": "Eclipse Temurin OpenJDK 21 development kit (WinGet: EclipseAdoptium.Temurin.21.JDK).",
+      "category": "language",
+      "icon": "coffee",
+      "homepage": "https://adoptium.net",
+      "license": "GPL-2.0-only WITH Classpath-exception-2.0",
+      "installationMethod": "winget",
+      "wingetId": "EclipseAdoptium.Temurin.21.JDK",
+      "platforms": ["windows"],
+      "architectures": ["x64"],
+      "tags": ["java", "jdk", "jvm", "language"],
+      "aliases": ["jdk", "openjdk", "temurin"],
+      "versions": [{ "version": "21.0.13.102", "isDefault": true }],
+      "detection": {
+        "commands": ["java -version"],
+        "paths": [],
+        "registryKeys": [],
+        "services": []
+      },
+      "verification": {
+        "commands": [{ "command": "java", "args": ["-version"], "expectedOutput": "version", "timeoutMs": 10000 }],
+        "files": [],
+        "registryKeys": [],
+        "services": []
+      }
+    },
+    {
+      "id": "rust",
+      "name": "Rust (rustup)",
+      "description": "Official Rust toolchain installer and version manager (WinGet: Rustlang.Rustup).",
+      "category": "language",
+      "icon": "cog",
+      "homepage": "https://www.rust-lang.org",
+      "license": "MIT OR Apache-2.0",
+      "installationMethod": "winget",
+      "wingetId": "Rustlang.Rustup",
+      "platforms": ["windows"],
+      "architectures": ["x64"],
+      "tags": ["rust", "cargo", "rustup", "language"],
+      "aliases": ["rustc", "cargo"],
+      "versions": [{ "version": "1.29.3", "isDefault": true }],
+      "detection": {
+        "commands": ["rustup --version"],
+        "paths": [],
+        "registryKeys": [],
+        "services": []
+      },
+      "verification": {
+        "commands": [{ "command": "rustup", "args": ["--version"], "expectedOutput": "rustup", "timeoutMs": 10000 }],
+        "files": [],
+        "registryKeys": [],
+        "services": []
+      }
+    },
+    {
+      "id": "docker",
+      "name": "Docker Desktop",
+      "description": "Docker Desktop for Windows with the Docker Engine and CLI (WinGet: Docker.DockerDesktop).",
+      "category": "utility",
+      "icon": "container",
+      "homepage": "https://www.docker.com/products/docker-desktop",
+      "license": "Proprietary",
+      "installationMethod": "winget",
+      "wingetId": "Docker.DockerDesktop",
+      "platforms": ["windows"],
+      "architectures": ["x64"],
+      "tags": ["containers", "docker", "devops"],
+      "aliases": ["docker desktop"],
+      "requiresAdmin": true,
+      "requiresRestart": true,
+      "versions": [{ "version": "4.103.0", "isDefault": true }],
+      "detection": {
+        "commands": ["docker --version"],
+        "paths": [],
+        "registryKeys": [],
+        "services": ["com.docker.service"]
+      },
+      "verification": {
+        "commands": [{ "command": "docker", "args": ["--version"], "expectedOutput": "Docker version", "timeoutMs": 10000 }],
+        "files": [],
+        "registryKeys": [],
+        "services": []
+      }
+    },
+    {
+      "id": "postgres",
+      "name": "PostgreSQL 17",
+      "description": "PostgreSQL relational database server and psql client (WinGet: PostgreSQL.PostgreSQL.17).",
+      "category": "database",
+      "icon": "database",
+      "homepage": "https://www.postgresql.org",
+      "license": "PostgreSQL",
+      "installationMethod": "winget",
+      "wingetId": "PostgreSQL.PostgreSQL.17",
+      "platforms": ["windows"],
+      "architectures": ["x64"],
+      "tags": ["database", "sql", "postgres", "postgresql"],
+      "aliases": ["postgresql", "psql"],
+      "requiresRestart": false,
+      "versions": [{ "version": "17.12-4", "isDefault": true }],
+      "detection": {
+        "commands": ["psql --version"],
+        "paths": [],
+        "registryKeys": [],
+        "services": ["postgresql-x64-17"]
+      },
+      "verification": {
+        "commands": [{ "command": "psql", "args": ["--version"], "expectedOutput": "psql (PostgreSQL)", "timeoutMs": 10000 }],
+        "files": [],
+        "registryKeys": [],
+        "services": []
+      }
+    },
+    {
+      "id": "powershell",
+      "name": "PowerShell 7",
+      "description": "Cross-platform PowerShell 7 shell (WinGet: Microsoft.PowerShell).",
+      "category": "utility",
+      "icon": "terminal",
+      "homepage": "https://github.com/PowerShell/PowerShell",
+      "license": "MIT",
+      "installationMethod": "winget",
+      "wingetId": "Microsoft.PowerShell",
+      "platforms": ["windows"],
+      "architectures": ["x64", "arm64"],
+      "tags": ["shell", "powershell", "cli"],
+      "aliases": ["pwsh", "powershell 7"],
+      "versions": [{ "version": "7.7.1.0", "isDefault": true }],
+      "detection": {
+        "commands": ["pwsh --version"],
+        "paths": [],
+        "registryKeys": [],
+        "services": []
+      },
+      "verification": {
+        "commands": [{ "command": "pwsh", "args": ["--version"], "expectedOutput": "PowerShell", "timeoutMs": 15000 }],
+        "files": [],
+        "registryKeys": [],
+        "services": []
+      }
+    }
+  ]
+}

@@ -72,9 +72,9 @@ The Rust rewrite targets:
 - [x] Tech stack selected
 - [x] Improvements identified
 - [x] Roadmap created
-- [ ] Module specs (in progress)
-- [ ] Implementation started
-- [ ] Testing framework
+- [x] Module specs (in progress)
+- [x] Implementation started
+- [x] Testing framework
 - [ ] Build pipeline
 - [ ] First release
 

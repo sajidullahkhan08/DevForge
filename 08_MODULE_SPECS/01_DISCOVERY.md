@@ -120,7 +120,7 @@ pub fn score_text_match(query: &str, target: &str) -> f64 {
 
 ## Status
 
-- [ ] Types defined
+- [x] Types defined
 - [ ] Service implemented
 - [ ] Caching implemented
 - [ ] Tauri commands

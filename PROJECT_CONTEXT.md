@@ -156,15 +156,14 @@ When you make a change:
 
 ## 9. Current State
 
-**Status**: Phase 1 - Core Implementation (in progress)
+**Status**: Phase 2 - Storage, Downloads & Discovery (in progress)
 **Last Updated**: 2026-12-25
 
 **Recent Changes**:
-- Phase 0 scaffold complete: Tauri 2 + React 19 + Vite 8 + Tailwind 4 project builds and tests pass; CI workflow added. See ADR-011 for dependency/toolchain decisions.
-- Original Electron sources are not available locally; implementation follows the specs and uses an authored starter catalogue.
+- Phase 1 complete: domain types, version/text/path utilities, registry service, 19-package starter catalogue (11 archive with real checksums, 8 WinGet) and 9 profiles. 22 tests passing. See `12_CHANGELOG.md` and ADR-011.
 
 **Next Steps**:
-1. Implement Phase 1: core domain types, version/text utilities, registry loader + starter catalogue and profiles.
+1. Implement Phase 2: SQLite storage + JSON config + streaming download service.
 2. Implement Phase 2: SQLite storage + JSON config + streaming download service.
 3. Implement Phase 3: discovery + planning.
 4. Phase 4-8: platform/detection/verification/environment, install engine/queue, frontend, remaining features, release polish.

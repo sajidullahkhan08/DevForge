@@ -1,0 +1,133 @@
+{
+  "profiles": [
+    {
+      "id": "python",
+      "name": "Python Development",
+      "description": "Python runtime, fast package manager (uv), linter/formatter (ruff), Git and optional VS Code.",
+      "icon": "code",
+      "builtin": true,
+      "tags": ["python", "backend", "scripting"],
+      "packages": [
+        { "packageId": "python", "optional": false },
+        { "packageId": "uv", "optional": false },
+        { "packageId": "ruff", "optional": false },
+        { "packageId": "git", "optional": false },
+        { "packageId": "vscode", "optional": true }
+      ]
+    },
+    {
+      "id": "nodejs",
+      "name": "JavaScript / Node.js Development",
+      "description": "Node.js LTS runtime with npm, Git and optional VS Code.",
+      "icon": "hexagon",
+      "builtin": true,
+      "tags": ["javascript", "node", "npm"],
+      "packages": [
+        { "packageId": "nodejs", "optional": false },
+        { "packageId": "git", "optional": false },
+        { "packageId": "vscode", "optional": true }
+      ]
+    },
+    {
+      "id": "web",
+      "name": "Web Development",
+      "description": "Node.js, Bun, Git and VS Code for modern web development.",
+      "icon": "globe",
+      "builtin": true,
+      "tags": ["web", "frontend", "javascript"],
+      "packages": [
+        { "packageId": "nodejs", "optional": false },
+        { "packageId": "git", "optional": false },
+        { "packageId": "vscode", "optional": false },
+        { "packageId": "bun", "optional": true }
+      ]
+    },
+    {
+      "id": "mern",
+      "name": "MERN Stack",
+      "description": "MongoDB-ready Node.js stack: Node.js, Bun, Git, VS Code and optional Docker Desktop.",
+      "icon": "layers",
+      "builtin": true,
+      "tags": ["mern", "mongodb", "express", "react", "node"],
+      "packages": [
+        { "packageId": "nodejs", "optional": false },
+        { "packageId": "bun", "optional": false },
+        { "packageId": "git", "optional": false },
+        { "packageId": "vscode", "optional": true },
+        { "packageId": "docker", "optional": true }
+      ]
+    },
+    {
+      "id": "java",
+      "name": "Java Development",
+      "description": "Temurin JDK 21, Git and optional VS Code.",
+      "icon": "coffee",
+      "builtin": true,
+      "tags": ["java", "jdk", "jvm"],
+      "packages": [
+        { "packageId": "java", "optional": false },
+        { "packageId": "git", "optional": false },
+        { "packageId": "vscode", "optional": true }
+      ]
+    },
+    {
+      "id": "cpp",
+      "name": "C / C++ Development",
+      "description": "Zig toolchain (also a drop-in C/C++ compiler via zig cc), Git and optional VS Code.",
+      "icon": "hammer",
+      "builtin": true,
+      "tags": ["c", "cpp", "compiler", "zig"],
+      "packages": [
+        { "packageId": "zig", "optional": false },
+        { "packageId": "git", "optional": false },
+        { "packageId": "vscode", "optional": true }
+      ]
+    },
+    {
+      "id": "database",
+      "name": "Database Development",
+      "description": "PostgreSQL 17, optional Docker Desktop and Git.",
+      "icon": "database",
+      "builtin": true,
+      "tags": ["database", "sql", "postgres"],
+      "packages": [
+        { "packageId": "postgres", "optional": false },
+        { "packageId": "docker", "optional": true },
+        { "packageId": "git", "optional": true }
+      ]
+    },
+    {
+      "id": "systems",
+      "name": "Systems & CLI Tooling",
+      "description": "Rust toolchain plus modern command-line tools: ripgrep, fd, bat, Starship and Git.",
+      "icon": "terminal",
+      "builtin": true,
+      "tags": ["rust", "cli", "systems", "shell"],
+      "packages": [
+        { "packageId": "rust", "optional": false },
+        { "packageId": "ripgrep", "optional": false },
+        { "packageId": "fd", "optional": false },
+        { "packageId": "bat", "optional": false },
+        { "packageId": "starship", "optional": true },
+        { "packageId": "git", "optional": false }
+      ]
+    },
+    {
+      "id": "essentials",
+      "name": "Developer Essentials",
+      "description": "A solid starter kit: Git, ripgrep, fd, bat, plus optional Starship, VS Code and Python.",
+      "icon": "sparkles",
+      "builtin": true,
+      "tags": ["starter", "essential", "cli"],
+      "packages": [
+        { "packageId": "git", "optional": false },
+        { "packageId": "ripgrep", "optional": false },
+        { "packageId": "fd", "optional": false },
+        { "packageId": "bat", "optional": false },
+        { "packageId": "starship", "optional": true },
+        { "packageId": "vscode", "optional": true },
+        { "packageId": "python", "optional": true }
+      ]
+    }
+  ]
+}

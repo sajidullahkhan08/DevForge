@@ -1,5 +1,10 @@
 //! DevForge Rust Edition backend library.
 
+pub mod error;
+pub mod services;
+pub mod types;
+pub mod utils;
+
 use serde::Serialize;
 
 #[derive(Debug, Clone, Serialize)]
