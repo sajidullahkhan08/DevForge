@@ -156,13 +156,21 @@ When you make a change:
 
 ## 9. Current State
 
-**Status**: Planning Phase - No implementation yet
+**Status**: Phase 1 - Core Implementation (in progress)
+**Last Updated**: 2026-12-25
+
+**Recent Changes**:
+- Phase 0 scaffold complete: Tauri 2 + React 19 + Vite 8 + Tailwind 4 project builds and tests pass; CI workflow added. See ADR-011 for dependency/toolchain decisions.
+- Original Electron sources are not available locally; implementation follows the specs and uses an authored starter catalogue.
 
 **Next Steps**:
-1. Set up Rust/Tauri project structure
-2. Create Cargo.toml with dependencies
-3. Implement core types (shared types equivalent)
-4. Begin Phase 1 implementation
+1. Implement Phase 1: core domain types, version/text utilities, registry loader + starter catalogue and profiles.
+2. Implement Phase 2: SQLite storage + JSON config + streaming download service.
+3. Implement Phase 3: discovery + planning.
+4. Phase 4-8: platform/detection/verification/environment, install engine/queue, frontend, remaining features, release polish.
+
+**Blockers**:
+- None. (macOS/Linux cannot be runtime-tested on this Windows machine; implementations will be compile-checked/best-effort.)
 
 ## 10. Key Files to Reference from Original
 

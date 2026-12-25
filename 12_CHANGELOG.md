@@ -1,5 +1,32 @@
 # 12. Change Log
 
+## [2026-12-25] - Phase 0: Project Scaffold & Tooling
+
+**Author**: AI Agent (OpenCode)
+**Type**: Feature
+**Module**: All / UI Renderer
+
+### Changes
+- Scaffolded Tauri 2 + React 19 + TypeScript + Vite 8 + Tailwind CSS 4 project.
+- Added Tauri configuration (1280x840 window, CSP, NSIS bundle target), capabilities and generated app icons.
+- Configured Cargo profiles and pinned current (2026) dependency versions: tauri 2.13, rusqlite 0.44 (bundled), reqwest 0.13 (rustls), zip 9, windows 0.101, dirs 7, which 8, thiserror 2, tokio 1.
+- Added `app_info` health-check Tauri command with a unit test and a minimal connecting frontend screen.
+- Added GitHub Actions CI workflow (fmt, clippy, test on Windows/Linux; frontend build + tests).
+- Tauri CLI is used through the npm dev dependency `@tauri-apps/cli` instead of a global `cargo install tauri-cli`.
+
+### Files Created
+- `package.json`, `package-lock.json`, `vite.config.ts`, `tsconfig.json`, `tsconfig.node.json`, `index.html`, `.gitignore`
+- `src/index.css`, `src/main.tsx`, `src/App.tsx`, `src/vite-env.d.ts`, `src/test/setup.ts`
+- `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock`, `src-tauri/build.rs`, `src-tauri/tauri.conf.json`, `src-tauri/capabilities/default.json`, `src-tauri/icons/*`
+- `src-tauri/src/main.rs`, `src-tauri/src/lib.rs`
+- `.github/workflows/ci.yml`
+
+### Verification
+- `cargo test --manifest-path src-tauri/Cargo.toml` — 1 test passed.
+- `npm run build` — type-check and Vite production build succeeded.
+
+---
+
 ## [2025-01-01] - Project Initialization
 
 **Author**: AI Agent (Initial Setup)

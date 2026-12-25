@@ -201,8 +201,8 @@ src/components/
 
 ## Status
 
-- [ ] Project setup
-- [ ] Tauri bridge
+- [x] Project setup
+- [x] Tauri bridge (health-check command `app_info`)
 - [ ] React Query setup
 - [ ] Zustand store
 - [ ] Layout components

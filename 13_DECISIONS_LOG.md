@@ -296,3 +296,33 @@ Use Rust's type system for compile-time safety. Validate at construction time on
 ### Alternatives Considered
 1. **Runtime validation (Zod-like)** - Rejected (overhead, runtime errors)
 2. **No validation** - Rejected (unsafe)
+
+---
+
+## ADR-011: Modernize Dependency Versions and Toolchain Choices
+
+**Date**: 2026-12-25
+**Status**: Accepted
+**Deciders**: AI Agent (OpenCode), User
+
+### Context
+The dependency versions listed in `04_TECH_STACK.md` (rusqlite 0.31, reqwest 0.12, windows 0.58, zip 0.6, dirs 5, Vite 5, Tailwind 3, etc.) are stale for the current (late 2026) ecosystem, and some listed platform crates (`macos-sys 0.3`, `linux-sys 0.1`, `dbus 0.9`) are unnecessary or unmaintained. The original Electron project referenced throughout the docs is also not present locally (`../` has no `shared/` or `packages/`), so the registry catalogue is authored from scratch. Tauri CLI is not installed globally, and the original Tauri config README relies on global `cargo tauri`.
+
+### Decision
+- Resolve latest compatible stable versions at implementation time and commit lockfiles: Tauri 2.13, React 19.3, Vite 8, TypeScript 5.9, Tailwind CSS 4 (via `@tailwindcss/vite`), Zustand 5, TanStack Query 5, rusqlite 0.44 (`bundled`), reqwest 0.13 (`rustls`, no OpenSSL), zip 9 (deflate only; replaces redundant miniz_oxide + zip), windows 0.101, dirs 7, which 8, thiserror 2.
+- Use `@tauri-apps/cli` as an npm dev dependency; no global Tauri CLI required.
+- Drop Radix UI / Recharts in favour of lightweight Tailwind-based components and lucide-react icons to keep the bundle small; drop Tauri FS/HTTP/shell plugins since all OS access goes through Rust.
+- Use `std`/`dirs`/profile-file logic for macOS and Linux environment management instead of exotic `*-sys` crates.
+- Author a curated starter catalogue with real archive URLs and SHA-256 checksums (verified against upstream release metadata) plus WinGet definitions for Windows.
+- Archive installs are implemented and verified before WinGet; WinGet is invoked via the `winget` CLI (with graceful "not available" handling) because no public WinGet REST API exists; a COM API implementation may replace it later.
+- `verification_runs.package_id` is stored without a broken foreign key (installations.package_id is not unique); indexes are used instead.
+
+### Consequences
+**Positive**: Modern, maintained crates; no OpenSSL or C toolchain requirements beyond MSVC; faster and leaner frontend; reproducible builds via lockfiles; project is self-contained without the original source.
+
+**Negative**: Newer major versions (zip 9, reqwest 0.13, Tailwind 4) have API differences from the docs, so module specs must be updated where they diverge. The `rustls` feature pulls `aws-lc-rs` (needs CMake/NASM on Windows build machines).
+
+### Alternatives Considered
+1. **Keep documented pin versions** — rejected: old APIs, security patches missing, some crates unmaintained.
+2. **Radix UI + Recharts as documented** — rejected: extra bundle weight for little benefit in this UI.
+3. **Separate WinGet REST API client** — rejected: no stable public REST API; CLI + COM fallback path documented.
