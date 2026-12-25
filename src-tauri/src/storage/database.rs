@@ -267,9 +267,21 @@ impl Database {
         Ok(())
     }
 
-    /// Record a successful installation, deactivating previous active rows for
-    /// the same package in a single transaction.
+    /// Record a successful installation, deactivating all previous active
+    /// rows for the same package in a single transaction.
     pub fn record_installation(&self, inst: &Installation) -> Result<()> {
+        self.record_installation_replacing(inst, &[])
+    }
+
+    /// Like [`record_installation`](Self::record_installation), but removes
+    /// `remove_paths` from disk only after the new row is committed. This lets
+    /// an update replace the previous version directory atomically from the
+    /// database's point of view.
+    pub fn record_installation_replacing(
+        &self,
+        inst: &Installation,
+        remove_paths: &[PathBuf],
+    ) -> Result<()> {
         let mut conn = self.lock()?;
         let tx = conn.transaction()?;
         tx.execute(
@@ -295,6 +307,12 @@ impl Database {
             ],
         )?;
         tx.commit()?;
+        drop(conn);
+        for path in remove_paths {
+            if path.exists() {
+                let _ = std::fs::remove_dir_all(path);
+            }
+        }
         Ok(())
     }
 
@@ -366,6 +384,13 @@ impl Database {
             ],
         )?;
         Ok(())
+    }
+
+    /// Delete all activity entries and return how many were removed.
+    pub fn clear_activities(&self) -> Result<usize> {
+        let conn = self.lock()?;
+        let n = conn.execute("DELETE FROM activities", [])?;
+        Ok(n)
     }
 
     pub fn list_activities(&self, filter: &ActivityFilter) -> Result<Vec<Activity>> {

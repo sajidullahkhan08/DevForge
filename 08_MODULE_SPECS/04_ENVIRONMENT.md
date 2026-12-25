@@ -200,10 +200,11 @@ impl BackupStore {
 - [x] Linux implementation (best-effort managed store)
 - [x] Backup/restore
 - [x] Preview mode
-- [ ] Tauri commands
-- [ ] Frontend integration
+- [x] Tauri commands
+- [~] Frontend integration (detection preview on Environment; no dedicated page)
 - [x] Tests written
 
 ### Implementation Notes (2026-12-25)
 - Implemented in `src-tauri/src/services/environment.rs` + `platform/`. Windows writes the real user/system environment via Win32 Registry and broadcasts `WM_SETTINGCHANGE`. macOS/Linux persist changes in a managed `unix_env.json` merged over the process environment (activating them in login shells needs a shell restart; not system-wide).
 - Backups are JSON files under `<data_dir>/env_backups/` (one per apply that changes something). Failed applies roll back already-applied writes and delete the backup. `PreviewOutcome::Applied` on a preview means "would apply changes"; empty changes with mutations returns `AlreadySatisfied`, no mutations returns `NoChanges`.
+- Phase 6: `environment_preview/apply/revert/list_backups/get_path/get_variable/set_variable/remove_variable` commands. The Environment page provides User/System tabs, PATH list/add/remove/dedupe, variable lookup/set/remove, a before/after preview dialog before every apply, and backup revert with confirmation.

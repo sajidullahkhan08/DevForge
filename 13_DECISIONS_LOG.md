@@ -323,6 +323,34 @@ The dependency versions listed in `04_TECH_STACK.md` (rusqlite 0.31, reqwest 0.1
 **Negative**: Newer major versions (zip 9, reqwest 0.13, Tailwind 4) have API differences from the docs, so module specs must be updated where they diverge. The `rustls` feature pulls `aws-lc-rs` (needs CMake/NASM on Windows build machines).
 
 ### Alternatives Considered
-1. **Keep documented pin versions** — rejected: old APIs, security patches missing, some crates unmaintained.
-2. **Radix UI + Recharts as documented** — rejected: extra bundle weight for little benefit in this UI.
-3. **Separate WinGet REST API client** — rejected: no stable public REST API; CLI + COM fallback path documented.
+1. **Keep documented pin versions** - rejected: old APIs, security patches missing, some crates unmaintained.
+2. **Radix UI + Recharts as documented** - rejected: extra bundle weight for little benefit in this UI.
+3. **Separate WinGet REST API client** - rejected: no stable public REST API; CLI + COM fallback path documented.
+
+---
+
+## ADR-012: Command Facade, Event Bridge and Frontend Architecture
+
+**Date**: 2026-12-25
+**Status**: Accepted
+**Deciders**: AI Agent (OpenCode)
+
+### Context
+Phase 6 needed a clean boundary between Tauri's thin command wrappers and the service layer, a way to push live queue progress to the UI without tight polling, and a frontend structure that stays close to the documented design while remaining lightweight (no Radix).
+
+### Decision
+- Put all business orchestration in `AppContext` (`context.rs`) and keep `commands.rs` as thin `#[tauri::command]` wrappers; blocking work runs on `tokio::task::spawn_blocking`. Errors cross the bridge as a serialized `CommandError { kind, message }`.
+- Emit `QueueEvent`s from the backend as Tauri events named `queue:event`; the frontend `QueueEventBridge` updates the React Query cache and Zustand progress store, with a 5-second snapshot poll kept as a safety net (events are best-effort).
+- Keep `InstallEngineOptions` mutable behind an `RwLock` so settings changes apply to new installs without restarting the app or rebuilding the engine. Proxy settings remain fixed at startup (documented in Settings UI).
+- Use hash-based routing (`HashRouter`) for the desktop bundle, custom Tailwind CSS 4 primitives (CSS variables mapped through `@theme inline`) instead of Radix, and a single `PlanDialog` driven by the Zustand store for every "review before install" flow (discover, profiles, updates).
+- Treat Profiles as a first-class workflow page; Projects ships as a placeholder until Phase 7; version updates are reviewed from Dashboard/Installed instead of a separate Version Manager page.
+
+### Consequences
+**Positive**: Service layer stays testable without Tauri; command layer is trivial to audit; the UI reacts to queue progress in real time; theme variables give consistent light/dark styling with a small CSS payload; shared plan dialog keeps install UX consistent.
+
+**Negative**: Two paths for queue state (events + polling) need care to keep cache invalidation consistent. The frontend must mirror Rust's camelCase JSON shapes manually (`src/lib/types.ts`), which requires discipline when backend types change.
+
+### Alternatives Considered
+1. **Tauri commands calling services directly** - rejected: duplicates orchestration and makes commands hard to test.
+2. **Polling only** - rejected: progress bars would feel laggy at 5-second intervals.
+3. **Radix UI primitives** - rejected in ADR-011; custom primitives cover the needed dialog/tabs/switch behaviour with accessible roles and keyboard handling.

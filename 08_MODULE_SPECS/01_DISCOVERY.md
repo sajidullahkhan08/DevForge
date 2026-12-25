@@ -123,9 +123,10 @@ pub fn score_text_match(query: &str, target: &str) -> f64 {
 - [x] Types defined
 - [x] Service implemented
 - [x] Caching implemented
-- [ ] Tauri commands
-- [ ] Frontend integration
+- [x] Tauri commands
+- [x] Frontend integration
 - [x] Tests written
 
 ### Implementation Notes (2026-12-25)
 - Implemented in `src-tauri/src/services/discovery.rs`. Search covers the curated registry; WinGet-CLI enrichment is merged at the command layer where available. Cache is in-memory (64 entries), keyed by normalized query + category, and cleared on refresh. Incompatible packages (not installable on the current OS/arch) are filtered out; all search results are version-resolved for the current platform.
+- Phase 6: `discovery_search`, `discovery_refresh` and `discovery_get_package` commands via `AppContext`; the Discover page exposes search, category filter (`/` shortcut), catalogue refresh and package details.

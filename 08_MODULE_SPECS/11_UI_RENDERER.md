@@ -182,6 +182,16 @@ src/components/
 
 ## Implementation Notes
 
+### Phase 6 Implementation (2026-12-25)
+- Actual structure lives under `src/`: `lib/{types,tauri,utils,navigation,events}.ts`, `store/appStore.ts`, `hooks/{useDevForge,usePlanInstaller}.ts`, `components/{ui,layout,packages,install,environment}/`, `pages/*Page.tsx`, `test/{fixtures.ts,helpers.tsx,setup.ts}`.
+- Router: `HashRouter` with routes `/`, `/discover`, `/installed`, `/profiles`, `/projects`, `/queue`, `/environment`, `/history`, `/settings` nested under `MainLayout`.
+- UI primitives are custom Tailwind CSS 4 components (no Radix): `Button`, `Card`, `Badge`, `Input`/`Select`/`Field`, `Switch`, `Progress`, `Dialog` (portal, focus trap, Escape/overlay close), `Tabs`, `Alert`, `EmptyState`, `Spinner`.
+- Theme: CSS variables in `:root` / `.dark`, mapped through `@theme inline`; `applyTheme` toggles the `dark` class and listens to `prefers-color-scheme` for `system`.
+- Data layer: TanStack Query (`retry: 1`, no refetch on focus, 5s queue snapshot poll) + `queue:event` Tauri event bridge that pushes progress into a Zustand store and invalidates caches; mutations toast via `sonner`.
+- Pages differ slightly from the original page list: `InstalledPage` handles verify/history/update/uninstall (no separate Version Manager page), `ProjectsPage` is a Phase 7 placeholder, and Profiles is a dedicated workflow page.
+- Keyboard: `/` focuses Discover search, Ctrl/Cmd+B toggles the sidebar; dialogs handle Escape and Tab trapping; interactive controls expose accessible labels/roles.
+- `src/lib/types.ts` mirrors Rust's camelCase JSON shapes (`Activity.type`, tagged `EnvMutation`, `InstallState`, `QueueEvent`).
+
 ### Original Reference
 - `../src/` - Original React frontend
 - `../src/pages/` - Original pages
@@ -202,17 +212,19 @@ src/components/
 ## Status
 
 - [x] Project setup
-- [x] Tauri bridge (health-check command `app_info`)
-- [ ] React Query setup
-- [ ] Zustand store
-- [ ] Layout components
-- [ ] Dashboard page
-- [ ] Discover page
-- [ ] Installed Software page
-- [ ] Queue page
-- [ ] Environment page
-- [ ] Settings page
-- [ ] Dark/light theme
-- [ ] Keyboard navigation
-- [ ] Accessibility
-- [ ] Tests written
+- [x] Tauri bridge (typed `commands` wrapper over `invoke` + `queue:event` listener)
+- [x] React Query setup
+- [x] Zustand store
+- [x] Layout components
+- [x] Dashboard page
+- [x] Discover page
+- [x] Installed Software page
+- [x] Queue page
+- [x] Environment page
+- [x] Settings page
+- [x] Profiles page
+- [ ] Projects page (placeholder; implemented in Phase 7)
+- [x] Dark/light theme
+- [x] Keyboard navigation
+- [x] Accessibility
+- [x] Tests written (Vitest + Testing Library; 42 tests)

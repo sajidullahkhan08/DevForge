@@ -156,9 +156,10 @@ fn scan_uninstall_registry() -> Vec<RegistryEntry> {
 - [x] File presence
 - [x] Service detection
 - [x] Caching
-- [ ] Tauri commands
-- [ ] Frontend integration
+- [x] Tauri commands
+- [x] Frontend integration
 - [x] Tests written
 
 ### Implementation Notes (2026-12-25)
+- Phase 6: `detection_detect`, `detection_detect_all` and `installed_list(refresh)` commands; the Installed page has a "Refresh detection" action and Dashboard/Discover read installed views.
 - Implemented in `src-tauri/src/services/detection.rs` with a 30s TTL cache (`invalidate`/`invalidate_all`). Priority: database active install → registry keys (reads `DisplayVersion`/`Version`/default + `InstallLocation`/`InstallPath`) → command probes (8s timeout) → file presence → services. WinGet listing is executed by `VerificationService` as a `WinGet` check rather than during detection to keep batch detection fast.

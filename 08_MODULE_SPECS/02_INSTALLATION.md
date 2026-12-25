@@ -189,11 +189,12 @@ pub enum InstallState {
 - [x] WinGet install/uninstall via CLI
 - [x] Official installer execution
 - [x] Uninstall (archive + WinGet)
-- [ ] Tauri commands
-- [ ] Frontend integration
+- [x] Tauri commands
+- [x] Frontend integration
 - [x] Tests written
 
 ### Implementation Notes (2026-12-25)
+- Phase 6: engine options are dynamic (`RwLock<InstallEngineOptions>` + `set_options`) and synced from saved settings; updates install the new version, record it via `record_installation_replacing` while deactivating the old row, then delete the previous managed directory and swap PATH entries (new env entries are reverted on failure). `install_plan`/`install_execute`/`install_package`/`install_uninstall`/`install_verify` (`install_cancel`/`install_retry` delegate to the queue) are exposed to the UI; queue events are forwarded as `queue:event` and rendered live on the Queue page with pause/resume/cancel/retry/reorder controls.
 - `InstallEngine` (`services/install.rs`) runs preparing → download → extract/install → configure environment → verify → record. Downloads go to `<download_dir>/<pkg>-<version>-<filename>` and are reused when size + SHA-256 still match. Archive installs land in `<install_root>/<package_id>/<version>` with a single top-level archive folder stripped.
 - Verification failure removes the freshly extracted directory, records the failed verification run, and returns `VerificationFailed` without recording an installation. `auto_verify = false` records `verificationStatus = "unknown"` without running checks.
 - WinGet installs run `winget install --exact --id <id> --silent --accept-package-agreements --accept-source-agreements --disable-interactivity` (plus `installerArgs`); packages with `requiresAdmin` refuse to run when the process is not elevated. Official installers download and run with `installerArgs` (default `/S`; `.msi` via `msiexec /i ... /qn /norestart`); exit code 3010 is treated as success + restart.

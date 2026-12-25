@@ -129,6 +129,15 @@ pub struct InstallProgressEvent {
     pub timestamp: chrono::DateTime<chrono::Utc>,
 }
 
+/// Result of dispatching an install request: the generated plan and the queue
+/// items that were created for it.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct InstallDispatch {
+    pub plan: InstallationPlan,
+    pub items: Vec<super::queue::QueueItemInfo>,
+}
+
 /// A dependency graph edge used for planning.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]

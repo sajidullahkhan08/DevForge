@@ -188,7 +188,7 @@ impl RegistryService {
 - [x] Validation
 - [x] Indexing
 - [x] Querying
-- [ ] Tauri commands
+- [x] Tauri commands
 - [x] Tests written
 
 ### Implementation Notes (2026-12-25)
@@ -196,3 +196,4 @@ impl RegistryService {
 - `RegistryVersion.assets` holds per-OS/arch URL + checksum + size; `EnvironmentSpec.unixPathEntries` overrides PATH layout on macOS/Linux when needed (e.g. Node.js uses `bin/` on Unix, root on Windows).
 - Archive packages are required to have valid SHA-256 checksums; catalogue validation runs at load time.
 - Since Phase 5 the updater scrapes GitHub release pages (no API rate limit) and stores direct `releases/download/...` URLs plus the displayed sha256 digests. `sizeBytes` is `null` for GitHub-hosted assets (the HTML fragment does not expose exact byte sizes) and for Node.js; Zig and Go assets carry sizes from their own APIs. The planner warns that the size is unknown for packages without a published size.
+- Phase 6: registry access is exposed through `AppContext` (package lookup, profiles, refresh) and the `discovery_get_package`, `profiles_list`, `profile_get`, `profile_plan` and `discovery_refresh` commands.

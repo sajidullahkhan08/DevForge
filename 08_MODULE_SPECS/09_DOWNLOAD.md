@@ -232,9 +232,10 @@ pub async fn download_all(
 - [x] Concurrent downloads
 - [x] Proxy support
 - [x] Retry logic
-- [ ] Tauri commands
-- [ ] Frontend integration
+- [~] Tauri commands (no direct download command; progress is forwarded through `queue:event`)
+- [x] Frontend integration (queue progress bars + settings for cache directory/concurrency/proxy)
 - [x] Tests written
 
 ### Implementation Notes (2026-12-25)
+- Phase 6: settings (download directory, concurrent downloads 1-3, proxy URL) are passed into the download service at startup; live download progress reaches the Queue page through `InstallProgressEvent`/`queue:event`.
 - Implemented in `src-tauri/src/services/download.rs`. Downloads write to `<name>.part` and rename atomically after size/checksum verification. Retries (2) apply to network/IO errors only. Cancellation uses an `Arc<AtomicBool>` checked between chunks. Tauri event wiring happens with the command layer.

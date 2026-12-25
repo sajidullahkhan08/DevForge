@@ -183,9 +183,10 @@ async fn run_command_check(&self, cmd: &VerificationCommand) -> VerificationChec
 - [x] Service checks
 - [x] WinGet checks
 - [x] Parallel execution
-- [ ] Tauri commands
-- [ ] Frontend integration
+- [x] Tauri commands
+- [x] Frontend integration
 - [x] Tests written
 
 ### Implementation Notes (2026-12-25)
+- Phase 6: `install_verify` and `verification_history` commands; the Installed page exposes per-package Verify, a verification-history dialog with per-check evidence/errors, and toast results after runs.
 - Implemented in `src-tauri/src/services/verification.rs`. Check categories run concurrently via scoped threads; command output is combined stdout+stderr (so `java -version` on stderr works). Each run is persisted in `verification_runs` and updates the active installation's `verification_status`. The `winget list` check is opt-out via `with_winget_checks(false)` for tests.

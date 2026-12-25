@@ -15,8 +15,9 @@ pub struct ConfigService {
 impl ConfigService {
     /// Load configuration from `<data_dir>/config.json`.
     ///
-    /// Missing files produce defaults (and are written out). Corrupt files are
-    /// backed up as `config.json.bak` and replaced with defaults; the app never
+    /// Missing files produce defaults (and are written out) with install and
+    /// download directories rooted under `data_dir`. Corrupt files are backed
+    /// up as `config.json.bak` and replaced with defaults; the app never
     /// crashes on bad config.
     pub fn load(data_dir: &Path) -> Result<Self> {
         let path = data_dir.join("config.json");
@@ -33,15 +34,11 @@ impl ConfigService {
                     tracing::warn!("invalid config.json ({err}); backing up and using defaults");
                     let backup = data_dir.join("config.json.bak");
                     let _ = std::fs::copy(&path, backup);
-                    let mut cfg = AppConfig::default();
-                    cfg.sanitize();
-                    cfg
+                    default_config_for(data_dir)
                 }
             }
         } else {
-            let mut cfg = AppConfig::default();
-            cfg.sanitize();
-            cfg
+            default_config_for(data_dir)
         };
 
         let service = Self {
@@ -106,6 +103,17 @@ impl ConfigService {
     }
 }
 
+/// Defaults whose managed directories live under `data_dir`.
+fn default_config_for(data_dir: &Path) -> AppConfig {
+    let mut cfg = AppConfig {
+        install_dir: data_dir.join("tools"),
+        download_dir: data_dir.join("downloads"),
+        ..AppConfig::default()
+    };
+    cfg.sanitize();
+    cfg
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -119,7 +127,8 @@ mod tests {
         assert!(dir.path().join("config.json").exists());
         assert_eq!(cfg.concurrent_downloads, 3);
         assert_eq!(cfg.env_scope, EnvScope::User);
-        assert!(cfg.install_dir.ends_with("tools"));
+        assert_eq!(cfg.install_dir, dir.path().join("tools"));
+        assert_eq!(cfg.download_dir, dir.path().join("downloads"));
     }
 
     #[test]

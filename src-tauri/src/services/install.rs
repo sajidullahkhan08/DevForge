@@ -3,9 +3,10 @@
 //! verify → record), with cancellation, rollback of failed archive installs
 //! and uninstall support.
 
+use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, RwLock};
 use std::time::{Duration, Instant};
 
 use async_trait::async_trait;
@@ -78,7 +79,9 @@ pub struct InstallEngine {
     env: Arc<EnvironmentService>,
     verification: Arc<VerificationService>,
     download: Arc<DownloadService>,
-    options: InstallEngineOptions,
+    /// Mutable so settings changes (install dir, env scope, auto-verify, ...)
+    /// take effect without restarting the queue worker.
+    options: RwLock<InstallEngineOptions>,
 }
 
 impl InstallEngine {
@@ -98,18 +101,26 @@ impl InstallEngine {
             env,
             verification,
             download,
-            options,
+            options: RwLock::new(options),
         }
     }
 
-    pub fn options(&self) -> &InstallEngineOptions {
-        &self.options
+    /// Current engine options (snapshot).
+    pub fn options(&self) -> InstallEngineOptions {
+        let guard = self.options.read().unwrap_or_else(|e| e.into_inner());
+        guard.clone()
+    }
+
+    /// Replace engine options (called when settings are updated).
+    pub fn set_options(&self, options: InstallEngineOptions) {
+        let mut guard = self.options.write().unwrap_or_else(|e| e.into_inner());
+        *guard = options;
     }
 
     /// Versioned install directory for a package (`<root>/<id>/<version>`).
     pub fn install_dir_for(&self, pkg: &PackageDefinition, version: &str) -> PathBuf {
         let safe_version = version.replace(['/', '\\', ':'], "_");
-        self.options
+        self.options()
             .install_root
             .join(pkg.id.as_str())
             .join(safe_version)
@@ -117,7 +128,7 @@ impl InstallEngine {
 
     /// Deterministic cache path for a package archive.
     pub fn archive_cache_path(&self, pkg: &PackageDefinition, version: &str, url: &str) -> PathBuf {
-        self.options
+        self.options()
             .download_dir
             .join(archive_cache_file_name(pkg.id.as_str(), version, url))
     }
@@ -212,6 +223,7 @@ impl InstallEngine {
             None,
         );
         let mut cleanup_dir: Option<PathBuf> = None;
+        let mut env_cleanup: Vec<String> = Vec::new();
         let outcome = self
             .run_pipeline(
                 &item.id,
@@ -221,6 +233,7 @@ impl InstallEngine {
                 &progress,
                 &cancel,
                 &mut cleanup_dir,
+                &mut env_cleanup,
             )
             .await;
         match outcome {
@@ -229,6 +242,15 @@ impl InstallEngine {
                 if let Some(dir) = &cleanup_dir {
                     if dir.exists() {
                         let _ = std::fs::remove_dir_all(dir);
+                    }
+                }
+                // Undo environment changes made by this failed attempt so PATH
+                // never points at a removed install directory.
+                for backup_id in &env_cleanup {
+                    if let Err(revert_err) = self.env.revert(backup_id) {
+                        tracing::warn!(
+                            "could not revert environment backup {backup_id} after failed install: {revert_err}"
+                        );
                     }
                 }
                 if matches!(err, AppError::Cancelled) {
@@ -271,6 +293,7 @@ impl InstallEngine {
         progress: &InstallEventCallback,
         cancel: &Arc<AtomicBool>,
         cleanup_dir: &mut Option<PathBuf>,
+        env_cleanup: &mut Vec<String>,
     ) -> Result<InstallResult> {
         check_cancel(cancel)?;
         let started = Instant::now();
@@ -279,6 +302,15 @@ impl InstallEngine {
         let mut install_dir: Option<PathBuf> = None;
         let mut notes: Vec<String> = Vec::new();
         let mut needs_restart = false;
+        // Used to replace a previously active installation cleanly: its PATH
+        // entries are swapped and its old version directory is removed after
+        // the new installation has been recorded.
+        let previous_install_dir: Option<PathBuf> = self
+            .db
+            .get_active_installation(pkg.id.as_str())?
+            .and_then(|inst| inst.install_dir)
+            .map(PathBuf::from)
+            .filter(|p| !p.as_os_str().is_empty());
 
         match method {
             InstallationMethod::Archive => {
@@ -645,7 +677,20 @@ impl InstallEngine {
             None,
             None,
         );
-        let env_preview = self.apply_environment(pkg, install_dir.as_deref())?;
+        let backups_before: HashSet<String> = self
+            .env
+            .list_backups()
+            .map(|backups| backups.into_iter().map(|b| b.id).collect())
+            .unwrap_or_default();
+        let env_preview =
+            self.apply_environment(pkg, install_dir.as_deref(), previous_install_dir.as_deref())?;
+        if let Ok(backups) = self.env.list_backups() {
+            for backup in backups {
+                if !backups_before.contains(&backup.id) {
+                    env_cleanup.push(backup.id);
+                }
+            }
+        }
         let env_status = match &env_preview {
             None => "notRequired",
             Some(preview) if preview.changes.is_empty() => "alreadySatisfied",
@@ -653,7 +698,8 @@ impl InstallEngine {
         };
 
         // ---- Verify ----------------------------------------------------
-        let outcome = if self.options.auto_verify {
+        let auto_verify = self.options().auto_verify;
+        let outcome = if auto_verify {
             emit_progress(
                 progress,
                 item_id,
@@ -719,7 +765,20 @@ impl InstallEngine {
             installed_at: now,
             updated_at: now,
         };
-        self.db.record_installation(&installation)?;
+        // Remove the previous version's directory only when the new install
+        // landed in a different place inside the managed install root.
+        let mut remove_paths: Vec<PathBuf> = Vec::new();
+        if let Some(previous) = &previous_install_dir {
+            if install_dir.is_some()
+                && install_dir.as_deref() != Some(previous.as_path())
+                && self.is_within_install_root(previous)
+                && previous.exists()
+            {
+                remove_paths.push(previous.clone());
+            }
+        }
+        self.db
+            .record_installation_replacing(&installation, &remove_paths)?;
 
         let mut title = format!("Installed {} {}", pkg.name, version_str);
         if needs_restart {
@@ -744,8 +803,9 @@ impl InstallEngine {
             created_at: now,
         });
 
-        // Success: the installed files must be kept.
+        // Success: the installed files and environment backup must be kept.
         *cleanup_dir = None;
+        env_cleanup.clear();
 
         let result = InstallResult {
             package_id: pkg.id.clone(),
@@ -775,14 +835,34 @@ impl InstallEngine {
         &self,
         pkg: &PackageDefinition,
         install_dir: Option<&Path>,
+        previous_dir: Option<&Path>,
     ) -> Result<Option<EnvPreview>> {
         let Some(spec) = &pkg.environment else {
             return Ok(None);
         };
+        let options = self.options();
+        let os = OsFamily::current();
         let base = install_dir.unwrap_or_else(|| Path::new(""));
         let mut mutations: Vec<EnvMutation> = Vec::new();
+        // Swap out PATH entries that point at a previous version's directory.
+        if let Some(previous) = previous_dir {
+            if install_dir != Some(previous) {
+                let old_entries: Vec<String> = spec
+                    .path_entries_for(os)
+                    .iter()
+                    .map(|template| expand_template(template, previous))
+                    .filter(|entry| !entry.trim().is_empty())
+                    .collect();
+                if !old_entries.is_empty() {
+                    mutations.push(EnvMutation::RemovePath {
+                        scope: options.env_scope,
+                        entries: old_entries,
+                    });
+                }
+            }
+        }
         let path_entries: Vec<String> = spec
-            .path_entries_for(OsFamily::current())
+            .path_entries_for(os)
             .iter()
             .filter(|template| install_dir.is_some() || !template.contains("{install_dir}"))
             .map(|template| expand_template(template, base))
@@ -790,9 +870,9 @@ impl InstallEngine {
             .collect();
         if !path_entries.is_empty() {
             mutations.push(EnvMutation::AddPath {
-                scope: self.options.env_scope,
+                scope: options.env_scope,
                 entries: path_entries,
-                strategy: Some(self.options.path_strategy),
+                strategy: Some(options.path_strategy),
             });
         }
         for variable in &spec.variables {
@@ -858,7 +938,7 @@ impl InstallEngine {
                         .collect();
                     if !entries.is_empty() {
                         mutations.push(EnvMutation::RemovePath {
-                            scope: self.options.env_scope,
+                            scope: self.options().env_scope,
                             entries,
                         });
                     }
@@ -938,12 +1018,12 @@ impl InstallEngine {
     }
 
     fn is_within_install_root(&self, dir: &Path) -> bool {
-        let root = &self.options.install_root;
-        if dir.starts_with(root) {
+        let root = self.options().install_root;
+        if dir.starts_with(&root) {
             return true;
         }
         // Fall back to canonical paths when one of them exists.
-        match (std::fs::canonicalize(root), std::fs::canonicalize(dir)) {
+        match (std::fs::canonicalize(&root), std::fs::canonicalize(dir)) {
             (Ok(root), Ok(dir)) => dir.starts_with(root),
             _ => false,
         }
@@ -1471,10 +1551,17 @@ mod tests {
         let runs = h.db.list_verification_runs("demo").unwrap();
         assert_eq!(runs.len(), 1);
         assert_eq!(runs[0].outcome, VerificationOutcome::Failed);
+        // Backup was created for the successful environment change and removed
+        // when verification failed and the change was rolled back.
         let events = events.lock().unwrap();
         assert!(events
             .iter()
             .any(|e| matches!(e.state, InstallState::Failed)));
+        assert!(h.platform.get_path(EnvScope::User).unwrap().is_empty());
+        assert_eq!(
+            h.platform.get_env_var(EnvScope::User, "DEMO_HOME").unwrap(),
+            None
+        );
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -1536,6 +1623,64 @@ mod tests {
         assert_eq!(inst.verification_status, "unknown");
         assert!(db.list_verification_runs("demo").unwrap().is_empty());
         assert!(platform.get_path(EnvScope::User).unwrap().len() == 1);
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn updating_replaces_previous_dir_and_path_entry() {
+        let h = harness(
+            &[("tool.exe", b"binary")],
+            vec!["{install_dir}/tool.exe".into()],
+        );
+        let cancel = Arc::new(AtomicBool::new(false));
+        let first = h
+            .engine
+            .execute(&item(&h.pkg), event_sink().0, cancel.clone())
+            .await
+            .unwrap();
+        let first_dir = PathBuf::from(&first.install_dir);
+        assert!(first_dir.exists());
+
+        // Add a second version that points at the same (cached) archive bytes.
+        let mut pkg = h.pkg.clone();
+        let mut second = pkg.versions[0].clone();
+        second.version = "2.0.0".into();
+        pkg.versions[0].is_default = false;
+        second.is_default = true;
+        pkg.versions.push(second);
+        assert_eq!(pkg.versions.len(), 2);
+        // Cache the v2 archive where the engine expects it.
+        let url = pkg.versions[1].assets[0].url.clone();
+        let source = h.engine.archive_cache_path(&h.pkg, "1.0.0", &url);
+        let target = h.engine.archive_cache_path(&pkg, "2.0.0", &url);
+        std::fs::create_dir_all(target.parent().unwrap()).unwrap();
+        std::fs::copy(&source, &target).unwrap();
+
+        let mut v2_item = item(&pkg);
+        v2_item.version = Some("2.0.0".into());
+        let second_result = h
+            .engine
+            .execute_package(&v2_item, &pkg, event_sink().0, cancel)
+            .await
+            .unwrap();
+        let second_dir = PathBuf::from(&second_result.install_dir);
+        assert!(second_dir.ends_with(Path::new("demo").join("2.0.0")));
+        assert!(second_dir.join("tool.exe").exists());
+        assert!(!first_dir.exists(), "old version directory removed");
+        let active = h.db.get_active_installation("demo").unwrap().unwrap();
+        assert_eq!(active.version, "2.0.0");
+        let path_entries = h.platform.get_path(EnvScope::User).unwrap();
+        assert_eq!(
+            path_entries,
+            vec![second_dir.to_string_lossy().to_string()],
+            "old PATH entry replaced by the new version directory"
+        );
+        assert_eq!(
+            h.platform
+                .get_env_var(EnvScope::User, "DEMO_HOME")
+                .unwrap()
+                .as_deref(),
+            Some(second_dir.to_string_lossy().as_ref())
+        );
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

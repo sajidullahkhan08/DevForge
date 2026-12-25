@@ -67,8 +67,14 @@ impl QueueService {
     /// Spawn the worker loop on the current Tokio runtime.
     pub fn start(self: Arc<Self>) {
         tokio::spawn(async move {
-            self.worker_loop().await;
+            self.run().await;
         });
+    }
+
+    /// Worker loop body (exposed so the Tauri layer can spawn it through
+    /// `tauri::async_runtime::spawn`).
+    pub async fn run(self: Arc<Self>) {
+        self.worker_loop().await;
     }
 
     /// Current queue state.

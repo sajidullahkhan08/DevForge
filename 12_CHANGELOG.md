@@ -1,5 +1,37 @@
 # 12. Change Log
 
+## [2026-12-25] - Phase 6: Tauri Command Layer & React Frontend MVP
+
+**Author**: AI Agent (OpenCode)
+**Type**: Feature
+**Module**: Commands / Context / UI Renderer
+
+### Changes
+- Added `AppContext` (`src-tauri/src/context.rs`): owns the data directory, database, config, registry, discovery, detection, verification, environment, download, install engine and queue services and exposes every command-facing operation (search/refresh/package lookup, profiles + profile planning, installation planning/execution/quick install, uninstall, verify + verification history, installed views with optional detection refresh, updates, dashboard aggregation, system health, detection, environment preview/apply/revert/list/get/set/remove, settings get/update/reset, queue snapshot/enqueue/pause/resume/cancel/retry/retry-all/remove/reorder/clear-finished, history list/clear). Ships 12 unit tests covering the facade end-to-end (including profile plans, quick install dispatch, environment backups, settings reset and queue controls).
+- Added `commands.rs`: 40+ typed Tauri commands with camelCase-serialized `CommandError { kind, message }`; blocking work is offloaded via `tokio::task::spawn_blocking`. `install_package` returns `InstallDispatch { plan, items }`.
+- Wired `lib.rs`: builds the managed `AppContext` (honours `DEVFORGE_DATA_DIR`), spawns the queue worker on the Tauri async runtime, forwards `QueueEvent`s to the webview as `queue:event`, and registers the full command handler list plus `app_info`.
+- Install engine now supports live settings: `InstallEngineOptions` is held behind an `RwLock` with `options()`/`set_options()` so saving settings changes the install directory, environment scope, verification and download cache for subsequent installs. Updates replace the previous version's managed directory only after the new installation is recorded (`Database::record_installation_replacing`), swapping PATH entries and reverting new environment entries if verification/recording fails.
+- Config defaults are now rooted under the resolved data directory (`default_config_for`) and `settings_reset` restores directories beneath it. Queue worker loop is exposed as `QueueService::run()` for spawning.
+- Built the React 19 frontend MVP with Tailwind CSS 4 CSS-variable theming (light/dark/system), custom styled primitives (Button, Card, Badge, Input, Select, Switch, Progress, Dialog, Tabs, Alert, EmptyState, Spinner), Zustand UI store, TanStack Query setup and a typed `commands` bridge mirroring the Rust JSON shapes.
+- Implemented the app shell: collapsible sidebar with grouped navigation and queue badge, header with route metadata, queue status pill, admin badge and theme toggle, `queue:event` bridge with toast notifications and cache invalidation, Ctrl/Cmd+B sidebar shortcut, global plan review dialog.
+- Implemented pages: Dashboard (stats, updates, recent installs, activity, system health), Discover (ranked search, category filter, `/` shortcut, catalogue refresh, package cards + details, review or quick install), Installed (verify, verification history dialog, update review, uninstall confirm, detection refresh), Profiles (optional package toggle, review plan), Queue (live progress, pause/resume, cancel, retry, retry all failed, reorder, remove, clear finished), Environment (PATH/variable editors with preview dialog, backups + revert), History (filters, search, clear), Settings (appearance, installation, environment defaults, network, notifications, reset), Projects (placeholder ahead of Phase 7).
+- Added Vitest + Testing Library coverage for the utilities, plan dialog, dashboard, discover, installed, profiles, queue, environment, history, settings, sidebar and the Tauri mock harness.
+
+### Files Created
+- `src-tauri/src/context.rs`, `src-tauri/src/commands.rs`
+- `src/lib/{types,tauri,utils,navigation,events}.ts`
+- `src/store/appStore.ts`, `src/hooks/{useDevForge,usePlanInstaller}.ts`
+- `src/components/ui/*`, `src/components/layout/{MainLayout,Sidebar,Header}.tsx`, `src/components/install/PlanDialog.tsx`, `src/components/packages/{PackageCard,PackageDetailDialog}.tsx`, `src/components/environment/EnvPreviewDialog.tsx`
+- `src/pages/*.tsx` + page tests, `src/test/{fixtures.ts,helpers.tsx,setup.ts}`
+
+### Verification
+- `cargo test --manifest-path src-tauri/Cargo.toml` - 132 tests passed.
+- `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings` - clean.
+- `npm run build` - TypeScript strict check + Vite production build passed.
+- `npm test` - 11 test files, 42 tests passed.
+
+---
+
 ## [2026-12-25] - Phase 5: Installation Engine & Queue
 
 **Author**: AI Agent (OpenCode)
