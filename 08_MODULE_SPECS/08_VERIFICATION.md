@@ -176,13 +176,16 @@ async fn run_command_check(&self, cmd: &VerificationCommand) -> VerificationChec
 
 ## Status
 
-- [ ] Types defined
-- [ ] Command checks
-- [ ] File checks
-- [ ] Registry checks
-- [ ] Service checks
-- [ ] WinGet checks
-- [ ] Parallel execution
+- [x] Types defined
+- [x] Command checks
+- [x] File checks
+- [x] Registry checks
+- [x] Service checks
+- [x] WinGet checks
+- [x] Parallel execution
 - [ ] Tauri commands
 - [ ] Frontend integration
-- [ ] Tests written
+- [x] Tests written
+
+### Implementation Notes (2026-12-25)
+- Implemented in `src-tauri/src/services/verification.rs`. Check categories run concurrently via scoped threads; command output is combined stdout+stderr (so `java -version` on stderr works). Each run is persisted in `verification_runs` and updates the active installation's `verification_status`. The `winget list` check is opt-out via `with_winget_checks(false)` for tests.

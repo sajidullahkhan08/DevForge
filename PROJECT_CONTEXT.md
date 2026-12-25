@@ -156,18 +156,19 @@ When you make a change:
 
 ## 9. Current State
 
-**Status**: Phase 4 - Platform, Detection, Verification & Environment (in progress)
+**Status**: Phase 5 - Installation Engine & Queue (in progress)
 **Last Updated**: 2026-12-25
 
 **Recent Changes**:
 - Phase 1 complete: domain types, version/text/path utilities, registry service, 19-package starter catalogue (11 archive with real checksums, 8 WinGet) and 9 profiles. 22 tests passing.
 - Phase 2 complete: SQLite database (migrations, installations, verification runs, activities, queue) + JSON config service + streaming HTTPS download service with SHA-256 verification, retry and progress callbacks.
-- Phase 3 complete: discovery service (ranked identity-aware search, caching, refresh) and installation planner (dependency resolution, cycle detection, ordering, installed-aware actions, disk estimates). 56 tests passing.
+- Phase 3 complete: discovery service (ranked identity-aware search, caching, refresh) and installation planner (dependency resolution, cycle detection, ordering, installed-aware actions, disk estimates).
+- Phase 4 complete: Win32 platform layer (registry env/services/admin), best-effort Unix platform, detection service with TTL cache, verification service with parallel checks + persistence, environment service with preview/apply/backup/revert. 89 tests passing.
 
 **Next Steps**:
-1. Implement Phase 4: platform layer (Windows Win32 registry/env/services), detection, verification, environment management.
-2. Implement Phase 5: install engine + queue.
-3. Phase 6-8: frontend, remaining features, release polish.
+1. Implement Phase 5: install engine (archive zip/tar.gz extraction with safety checks, WinGet CLI installs, env application, verification, DB recording) + serialized queue with progress events, cancel/retry/reorder.
+2. Implement Phase 6: full Tauri command layer + React frontend MVP.
+3. Phase 7-8: remaining features (projects/activation, profiles, history, updates, dashboard), release polish.
 
 **Blockers**:
 - None. (macOS/Linux cannot be runtime-tested on this Windows machine; implementations will be compile-checked/best-effort.)

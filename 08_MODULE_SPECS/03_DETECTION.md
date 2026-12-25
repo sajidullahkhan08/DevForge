@@ -149,13 +149,16 @@ fn scan_uninstall_registry() -> Vec<RegistryEntry> {
 
 ## Status
 
-- [ ] Types defined
-- [ ] Registry scanning (Windows)
-- [ ] WinGet integration
-- [ ] Command probing
-- [ ] File presence
-- [ ] Service detection
-- [ ] Caching
+- [x] Types defined
+- [x] Registry scanning (Windows)
+- [~] WinGet integration (used by verification; detection relies on commands/registry/database)
+- [x] Command probing
+- [x] File presence
+- [x] Service detection
+- [x] Caching
 - [ ] Tauri commands
 - [ ] Frontend integration
-- [ ] Tests written
+- [x] Tests written
+
+### Implementation Notes (2026-12-25)
+- Implemented in `src-tauri/src/services/detection.rs` with a 30s TTL cache (`invalidate`/`invalidate_all`). Priority: database active install → registry keys (reads `DisplayVersion`/`Version`/default + `InstallLocation`/`InstallPath`) → command probes (8s timeout) → file presence → services. WinGet listing is executed by `VerificationService` as a `WinGet` check rather than during detection to keep batch detection fast.

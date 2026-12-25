@@ -1,6 +1,7 @@
 //! DevForge Rust Edition backend library.
 
 pub mod error;
+pub mod platform;
 pub mod services;
 pub mod storage;
 pub mod types;

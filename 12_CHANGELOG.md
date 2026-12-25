@@ -1,5 +1,28 @@
 # 12. Change Log
 
+## [2026-12-25] - Phase 4: Platform Layer, Detection, Verification & Environment
+
+**Author**: AI Agent (OpenCode)
+**Type**: Feature
+**Module**: Platform / Detection / Verification / Environment
+
+### Changes
+- Added `platform` abstraction (`Platform` trait, `InMemoryPlatform` for tests, command-line splitting, PATH-merging, program resolution and timeout-aware command runner with console-window suppression on Windows).
+- Added Windows implementation using Win32 APIs directly: Registry-based environment read/write/delete (`HKCU\Environment`, HKLM session environment), `WM_SETTINGCHANGE` broadcast, Registry key existence/string reads, SCM service existence, `IsUserAnAdmin`, OS version from `CurrentVersion`. No PowerShell.
+- Added best-effort Unix implementation (managed `unix_env.json` store merged with process env, systemd unit path checks, `uname`/`os-release`).
+- Added `DetectionService`: database → registry → command probe → file presence → service priority chain, multi-signal evidence, version extraction, confidence levels, TTL cache with invalidation, batch/all detection.
+- Added `VerificationService`: parallel command/file/registry/service checks plus optional `winget list` check, expected-output matching, per-check timing/evidence, outcome aggregation, persistence of runs and update of active installation status.
+- Added `EnvironmentService`: typed mutation simulation, non-destructive preview, apply with automatic per-change backup, best-effort rollback on write failure, revert, backup listing, PATH helpers and input validation.
+
+### Files Created
+- `src-tauri/src/platform/{mod,windows,unix}.rs`
+- `src-tauri/src/services/{environment,detection,verification}.rs`
+
+### Verification
+- `cargo test --manifest-path src-tauri/Cargo.toml` — 89 tests passed.
+
+---
+
 ## [2026-12-25] - Phase 3: Discovery & Installation Planning
 
 **Author**: AI Agent (OpenCode)
