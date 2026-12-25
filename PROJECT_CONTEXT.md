@@ -156,17 +156,18 @@ When you make a change:
 
 ## 9. Current State
 
-**Status**: Phase 3 - Discovery & Planning (in progress)
+**Status**: Phase 4 - Platform, Detection, Verification & Environment (in progress)
 **Last Updated**: 2026-12-25
 
 **Recent Changes**:
-- Phase 1 complete: domain types, version/text/path utilities, registry service, 19-package starter catalogue (11 archive with real checksums, 8 WinGet) and 9 profiles. 22 tests passing. See `12_CHANGELOG.md` and ADR-011.
-- Phase 2 complete: SQLite database (migrations, installations, verification runs, activities, queue) + JSON config service + streaming HTTPS download service with SHA-256 verification, retry and progress callbacks. 37 tests passing.
+- Phase 1 complete: domain types, version/text/path utilities, registry service, 19-package starter catalogue (11 archive with real checksums, 8 WinGet) and 9 profiles. 22 tests passing.
+- Phase 2 complete: SQLite database (migrations, installations, verification runs, activities, queue) + JSON config service + streaming HTTPS download service with SHA-256 verification, retry and progress callbacks.
+- Phase 3 complete: discovery service (ranked identity-aware search, caching, refresh) and installation planner (dependency resolution, cycle detection, ordering, installed-aware actions, disk estimates). 56 tests passing.
 
 **Next Steps**:
-1. Implement Phase 3: discovery service (catalogue + WinGet/identity matching, ranking) and installation planner (dependency graph, plan steps).
-2. Implement Phase 4: platform layer, detection, verification, environment management.
-3. Phase 5-8: install engine/queue, frontend, remaining features, release polish.
+1. Implement Phase 4: platform layer (Windows Win32 registry/env/services), detection, verification, environment management.
+2. Implement Phase 5: install engine + queue.
+3. Phase 6-8: frontend, remaining features, release polish.
 
 **Blockers**:
 - None. (macOS/Linux cannot be runtime-tested on this Windows machine; implementations will be compile-checked/best-effort.)

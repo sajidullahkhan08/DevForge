@@ -1,5 +1,24 @@
 # 12. Change Log
 
+## [2026-12-25] - Phase 3: Discovery & Installation Planning
+
+**Author**: AI Agent (OpenCode)
+**Type**: Feature
+**Module**: Discovery / Planning
+
+### Changes
+- Added `DiscoveryService`: identity-aware ranked search over the registry (exact, alias, fuzzy, partial tiers), multi-signal scoring (id, name, aliases, tags, description, category, multi-token queries), platform-compatibility filtering, per-platform version resolution, optional category filter, in-memory LRU-style search cache, `refresh()` and alias lookup.
+- Added `Planner`: request validation, transitive required-dependency resolution (optional deps skipped), circular dependency detection with readable cycle path, deterministic dependency-first ordering, installed-version-aware action selection (Install/Update/Reinstall/Skip), platform compatibility errors, size estimates from resolved assets, env/verification hints, admin/restart warnings, disk-space checks (Win32 `GetDiskFreeSpaceExW`) and `find_cycle` helper.
+
+### Files Created
+- `src-tauri/src/services/discovery.rs`
+- `src-tauri/src/services/planner.rs`
+
+### Verification
+- `cargo test --manifest-path src-tauri/Cargo.toml` — 56 tests passed.
+
+---
+
 ## [2026-12-25] - Phase 2: Storage, Config & Download Service
 
 **Author**: AI Agent (OpenCode)

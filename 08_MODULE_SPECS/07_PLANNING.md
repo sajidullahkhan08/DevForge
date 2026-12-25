@@ -185,12 +185,15 @@ fn topological_sort(packages: &[PackageDefinition]) -> Result<Vec<PackageDefinit
 
 ## Status
 
-- [ ] Types defined
-- [ ] Dependency resolution
-- [ ] Cycle detection
-- [ ] Topological sort
-- [ ] Step building
-- [ ] Disk space estimation
-- [ ] Validation
+- [x] Types defined
+- [x] Dependency resolution
+- [x] Cycle detection
+- [x] Topological sort
+- [x] Step building
+- [x] Disk space estimation
+- [x] Validation
 - [ ] Tauri commands
-- [ ] Tests written
+- [x] Tests written
+
+### Implementation Notes (2026-12-25)
+- Implemented in `src-tauri/src/services/planner.rs`. Ordering uses deterministic DFS post-order (dependencies before dependents) rather than Kahn's algorithm; cycles are reported with the full path (`a -> b -> a`). Optional dependencies are not auto-installed. Disk free on Windows uses `GetDiskFreeSpaceExW`; on macOS/Linux `df -Pk`. Incompatible packages surface in `plan.errors` and as step warnings while the plan is still returned for display.
