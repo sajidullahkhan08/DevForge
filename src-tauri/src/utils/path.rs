@@ -146,40 +146,51 @@ mod tests {
 
     #[test]
     fn path_lists_round_trip() {
-        let entries = vec!["C:\\A".to_string(), "C:\\B".to_string()];
+        let entries = vec!["/opt/devforge/a".to_string(), "/opt/devforge/b".to_string()];
         let joined = join_path_list(&entries);
         let split = split_path_list(&joined);
-        assert_eq!(split.len(), 2);
+        assert_eq!(split, entries);
     }
 
     #[test]
     fn dedupe_and_add() {
+        // Same entry with a trailing separator dedupes on every platform.
         let existing = vec![
-            "C:\\A".to_string(),
-            "c:/a/".to_string(),
-            "C:\\B".to_string(),
+            "/opt/devforge/a".to_string(),
+            "/opt/devforge/a/".to_string(),
+            "/opt/devforge/b".to_string(),
         ];
         let deduped = dedupe_paths(existing);
-        assert_eq!(deduped, vec!["C:\\A".to_string(), "C:\\B".to_string()]);
+        assert_eq!(
+            deduped,
+            vec!["/opt/devforge/a".to_string(), "/opt/devforge/b".to_string()]
+        );
 
         let (out, added) = add_path_entries(
             &deduped,
-            &["C:\\B".to_string(), "C:\\C".to_string()],
+            &["/opt/devforge/b".to_string(), "/opt/devforge/c".to_string()],
             PathStrategy::Append,
         );
-        assert_eq!(added, vec!["C:\\C".to_string()]);
+        assert_eq!(added, vec!["/opt/devforge/c".to_string()]);
         assert_eq!(out.len(), 3);
 
-        let (out, added) =
-            add_path_entries(&deduped, &["C:\\C".to_string()], PathStrategy::Prepend);
+        let (out, added) = add_path_entries(
+            &deduped,
+            &["/opt/devforge/c".to_string()],
+            PathStrategy::Prepend,
+        );
         assert_eq!(added.len(), 1);
-        assert_eq!(out[0], "C:\\C");
+        assert_eq!(out[0], "/opt/devforge/c");
     }
 
     #[test]
     fn remove_entries() {
-        let existing = vec!["C:\\A".to_string(), "C:\\B".to_string()];
-        let out = remove_path_entries(&existing, &["c:/a".to_string()]);
-        assert_eq!(out, vec!["C:\\B".to_string()]);
+        let existing = vec![
+            "/opt/devforge/a".to_string(),
+            "/opt/devforge/a/".to_string(),
+            "/opt/devforge/b".to_string(),
+        ];
+        let out = remove_path_entries(&existing, &["/opt/devforge/a/".to_string()]);
+        assert_eq!(out, vec!["/opt/devforge/b".to_string()]);
     }
 }

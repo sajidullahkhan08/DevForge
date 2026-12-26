@@ -85,19 +85,19 @@ function QueueRow({
       <Card>
         <CardContent className="pt-3.5">
           <div className="flex items-start gap-3">
-            <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-md bg-surface-2 text-[11px] font-semibold text-muted">
+            <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-md bg-surface-2 text-xs font-semibold text-muted">
               {index + 1}
             </span>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-sm font-semibold text-fg">{String(item.packageId)}</span>
-                {item.version ? <span className="text-[11px] text-muted">v{item.version}</span> : null}
+                {item.version ? <span className="text-xs text-muted">v{item.version}</span> : null}
                 {item.isDependency ? <Badge tone="neutral">Dependency</Badge> : null}
                 <Badge tone={stateTone[item.state]}>{queueStateLabel(item.state)}</Badge>
                 {item.attempts > 1 ? (
-                  <span className="text-[10px] text-muted">attempt {item.attempts}</span>
+                  <span className="text-xs text-muted">attempt {item.attempts}</span>
                 ) : null}
-                <span className="ml-auto text-[10px] text-muted" title={`Updated ${formatRelative(item.updatedAt)}`}>
+                <span className="ml-auto text-xs text-muted" title={`Updated ${formatRelative(item.updatedAt)}`}>
                   queued {formatRelative(item.createdAt)}
                 </span>
               </div>
@@ -109,7 +109,7 @@ function QueueRow({
                     indeterminate={percent == null}
                     tone="accent"
                   />
-                  <div className="mt-1 flex items-center justify-between gap-2 text-[11px] text-muted">
+                  <div className="mt-1 flex items-center justify-between gap-2 text-xs text-muted">
                     <span>{message ?? 'Working…'}</span>
                     {percent != null ? <span>{Math.round(percent)}%</span> : null}
                   </div>
@@ -117,7 +117,7 @@ function QueueRow({
               ) : null}
 
               {item.state === 'failed' && item.error ? (
-                <p className="mt-2 rounded-md border border-danger/25 bg-danger/10 px-2.5 py-1.5 text-[11px] break-words text-danger">
+                <p className="mt-2 rounded-md border border-danger/25 bg-danger/10 px-2.5 py-1.5 text-xs break-words text-danger">
                   {item.error}
                 </p>
               ) : null}

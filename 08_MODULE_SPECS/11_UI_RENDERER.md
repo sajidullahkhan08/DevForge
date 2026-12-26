@@ -239,3 +239,7 @@ src/components/
 - `MainLayout` includes a visually-hidden "Skip to main content" link that becomes visible on focus and targets `<main id="main-content" tabIndex={-1}>`.
 - `index.html` adds a description and theme-color meta tag; the Tauri window is configured with a dark `backgroundColor` to avoid a white flash before the webview renders.
 - Release bundle metadata (publisher, copyright, category, descriptions, homepage) is set in `src-tauri/tauri.conf.json`; the NSIS installer was built and the release exe smoke-tested (see `10_BUILD_DEPLOY.md`).
+
+### Typography Update (2026-12-26)
+- A single global type scale is defined in `src/index.css` via Tailwind 4 `@theme` overrides: `--text-xs` 13px/19.2px, `--text-sm` 15px/23.2px, `--text-base` 17px/25.6px, `--text-lg` 20px/28px, `--text-xl` 24px/32px, `--text-2xl` 30px/36px, `--text-3xl` 36px/40px. `body` uses the base 17px size.
+- Every arbitrary pixel text class (`text-[8px]`, `text-[10px]`, `text-[11px]`, `text-[13px]`) was replaced on all pages and shared components with `text-xs`/`text-sm`; Header and Sidebar chrome heights were raised to `h-16`, the sidebar badge/icon containers and plan step number were enlarged so the larger text fits, and the environment list index widened to `w-7`. Shared primitives (`Badge`, `Input`, `Tabs`) and dialogs use the same tokens, so no section is left at a smaller ad-hoc size.

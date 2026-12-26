@@ -41,10 +41,10 @@ function ActivityRow({ activity }: { activity: Activity }) {
       <div className="min-w-0 flex-1">
         <p className="truncate text-xs font-medium text-fg">{activity.title}</p>
         {activity.message ? (
-          <p className="mt-0.5 line-clamp-2 break-words text-[11px] text-muted">{activity.message}</p>
+          <p className="mt-0.5 line-clamp-2 break-words text-xs text-muted">{activity.message}</p>
         ) : null}
       </div>
-      <span className="shrink-0 text-[10px] whitespace-nowrap text-muted" title={formatDate(activity.createdAt)}>
+      <span className="shrink-0 text-xs whitespace-nowrap text-muted" title={formatDate(activity.createdAt)}>
         {formatRelative(activity.createdAt)}
       </span>
     </li>
@@ -207,7 +207,7 @@ export function DashboardPage() {
                     <li key={String(update.packageId)} className="flex items-center gap-3 py-2.5 first:pt-0">
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-medium text-fg">{update.name}</p>
-                        <p className="mt-0.5 text-[11px] text-muted">
+                        <p className="mt-0.5 text-xs text-muted">
                           v{update.installedVersion} → v{update.latestVersion}
                         </p>
                       </div>
@@ -265,11 +265,11 @@ export function DashboardPage() {
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-medium text-fg">
                           {view.name}{' '}
-                          <span className="font-mono text-[11px] font-normal text-muted">
+                          <span className="font-mono text-xs font-normal text-muted">
                             v{view.installation.version}
                           </span>
                         </p>
-                        <p className="mt-0.5 text-[11px] text-muted">
+                        <p className="mt-0.5 text-xs text-muted">
                           {view.category} · installed {formatRelative(view.installation.installedAt)}
                         </p>
                       </div>
@@ -331,7 +331,7 @@ export function DashboardPage() {
         </div>
       </div>
 
-      <div className="flex items-center gap-2 text-[11px] text-muted">
+      <div className="flex items-center gap-2 text-xs text-muted">
         <HardDrive className="size-3.5" aria-hidden="true" />
         All installs are recorded in a local SQLite database. Environment changes are backed up before
         they are applied.

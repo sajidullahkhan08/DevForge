@@ -236,7 +236,7 @@ export function DiscoverPage() {
         </div>
       )}
 
-      <p className="text-[11px] text-muted">
+      <p className="text-xs text-muted">
         Tip: packages are installed with verified checksums whenever the upstream release publishes
         one. Archive installs are kept inside your managed install directory.
       </p>

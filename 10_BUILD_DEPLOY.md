@@ -18,19 +18,24 @@ npm run tauri build   # production build + NSIS installer
   `.app` suffix that conflicts with macOS bundle extensions), version `2.0.0`,
   publisher/copyright/homepage, category `DeveloperTool`, current-user NSIS install mode.
 - `beforeBuildCommand` runs `npm run build` (`tsc --noEmit && vite build`) and embeds `../dist`.
-- The CI workflow below is a template and has not been added to the repository yet; builds are
-  currently produced locally on Windows with the MSVC toolchain. The updater plugin/signing steps
-  below remain future work (not enabled in `tauri.conf.json`).
-- Release checklist for this phase: tests and lint pass on Windows, version 2.0.0 is consistent
-  across `package.json`, `src-tauri/Cargo.toml` and `src-tauri/tauri.conf.json`, changelog and
-  context docs are updated, and the NSIS installer is produced locally.
-- Actual outputs (2026-12-26): `devforge.exe` 11.05 MB; `DevForge_2.0.0_x64-setup.exe` 3.98 MiB
-  in `src-tauri/target/release/bundle/nsis/`.
+- CI and release automation are committed in `.github/workflows/` (updated 2026-12-26):
+  `ci.yml` runs Rust (Windows + Ubuntu) and Frontend checks on every push/PR, and `release.yml`
+  builds the Windows NSIS installer, runs both test suites, and publishes the installer to a
+  GitHub Release when a `v*` tag is pushed (or uploads it as a workflow artifact on manual
+  dispatch). See 10.2.
+- Release process for `v2.0.0`: bump/verify version 2.0.0 in `package.json`,
+  `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json`, merge green CI on `main`, then push tag
+  `v2.0.0`. The `Release` workflow attaches `DevForge_2.0.0_x64-setup.exe` to the GitHub Release.
+- Actual local outputs (2026-12-26): `devforge.exe` 11.05 MB; `DevForge_2.0.0_x64-setup.exe`
+  3.98 MiB in `src-tauri/target/release/bundle/nsis/` (also uploaded by the release workflow).
 - Smoke test (2026-12-26): the release exe was started with `DEVFORGE_DATA_DIR` pointing at an
   empty temp directory; it stayed alive for 8 seconds at ~23-31 MB working set across runs and created
-  `config.json` plus `devforge.db` (SQLite, WAL). The NSIS installer was not executed
-  automatically (it writes to the user profile); install it manually to verify shortcuts and
-  uninstall. The installer is unsigned, so SmartScreen will show an unknown-publisher prompt.
+  `config.json` plus `devforge.db` (SQLite, WAL). It was also launched against a copy of the legacy
+  Electron `devforge.db` (foreign schema, `PRAGMA user_version=1`): the incompatible file was moved
+  to `devforge.db.bak` and a fresh database was created, so Dashboard/Installed no longer fail with
+  `Invalid column type Integer`. The NSIS installer was not executed automatically (it writes to the
+  user profile); install it manually to verify shortcuts and uninstall. The installer is unsigned, so
+  SmartScreen shows an unknown-publisher prompt.
 - Module specs with remaining unchecked items: `08_MODULE_SPECS/05_DATABASE.md`
   "Backup/restore" (settings reset and per-change environment backups exist; a dedicated backup
   of the SQLite database file is not exposed in the UI).
@@ -65,46 +70,27 @@ cargo tauri build
 
 ## 10.2 CI/CD Pipeline
 
-### GitHub Actions Workflow
+Two workflows live in `.github/workflows/` (these files are the source of truth):
 
-```yaml
-name: Build and Release
+| Workflow | Trigger | Jobs | Result |
+|---|---|---|---|
+| `ci.yml` | push to `main`, pull requests | `Rust (windows-latest)`, `Rust (ubuntu-latest)`, `Frontend` | fmt check, clippy `-D warnings`, `cargo test`; `npm ci`, `npm run build`, `npm test` |
+| `release.yml` | push of tags `v*`, manual `workflow_dispatch` | `Build and publish Windows installer` | `npm ci`, frontend + Rust tests, `npx tauri build` (produces NSIS installer), uploads artifact, and on tags publishes a GitHub Release with `DevForge_<version>_x64-setup.exe` |
 
-on:
-  push:
-    tags:
-      - 'v*'
-  workflow_dispatch:
-
-jobs:
-  build:
-    strategy:
-      matrix:
-        include:
-          - os: windows-latest
-            target: x86_64-pc-windows-msvc
-          - os: macos-latest
-            target: x86_64-apple-darwin
-          - os: macos-latest
-            target: aarch64-apple-darwin
-          - os: ubuntu-latest
-            target: x86_64-unknown-linux-gnu
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: ${{ matrix.target }}
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - run: npm ci
-      - run: cargo tauri build --target ${{ matrix.target }}
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ${{ matrix.target }}
-          path: target/${{ matrix.target }}/release/bundle/
-```
+- Both workflows use `actions/checkout@v7`, `actions/setup-node@v7` (Node 22 with npm cache) and
+  `Swatinem/rust-cache@v2`; `release.yml` declares `permissions: contents: write` so the built-in
+  `GITHUB_TOKEN` can create the release.
+- Linux Rust job installs `libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev
+  librsvg2-dev patchelf` before fmt/clippy/test.
+- Cross-platform unit tests are platform-neutral (POSIX-style `/opt/...` paths joined with the
+  host separator; genuinely Windows-only behaviour is gated with `#[cfg(windows)]`), so the Ubuntu
+  job runs the applicable Rust suite (136 tests on Linux, 146 on Windows) without path failures.
+  The Windows release job runs the Windows suite before packaging.
+- Manual dispatch of `release.yml` builds and uploads the installer artifact without creating a
+  release; pushing a `v*` tag (whose version matches `package.json`, `Cargo.toml` and
+  `tauri.conf.json`) creates the GitHub Release.
+- Code signing and auto-update remain future work (sections 10.4–10.5); the release workflow uses
+  the unsigned NSIS build.
 
 ## 10.3 Installer Configuration
 

@@ -70,7 +70,7 @@ export function EnvPreviewDialog({ action, onClose, onApply, applying = false }:
     >
       <div className="space-y-4">
         <div className="rounded-lg border border-border bg-surface-2/40 px-3.5 py-3">
-          <p className="text-[11px] font-semibold tracking-wider text-muted uppercase">Requested</p>
+          <p className="text-xs font-semibold tracking-wider text-muted uppercase">Requested</p>
           <ul className="mt-1 space-y-1 text-xs text-fg">
             {action.mutations.map((mutation, index) => (
               <li key={index} className="break-all">
@@ -95,7 +95,7 @@ export function EnvPreviewDialog({ action, onClose, onApply, applying = false }:
                     <Badge tone={changeTone[change.changeType]}>{change.changeType}</Badge>
                     <Badge tone="neutral">{scopeLabel(change.scope)}</Badge>
                   </div>
-                  <div className="mt-2 space-y-1 text-[11px] leading-relaxed">
+                  <div className="mt-2 space-y-1 text-xs leading-relaxed">
                     {change.oldValue != null && change.oldValue !== '' ? (
                       <p className="break-all text-danger">
                         <span className="font-semibold">Before:</span> {change.oldValue}

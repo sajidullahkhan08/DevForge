@@ -17,7 +17,7 @@ export interface PackageDetailDialogProps {
 
 function SectionTitle({ children }: { children: string }) {
   return (
-    <h4 className="text-[11px] font-semibold tracking-wider text-muted uppercase">{children}</h4>
+    <h4 className="text-xs font-semibold tracking-wider text-muted uppercase">{children}</h4>
   );
 }
 
@@ -119,7 +119,7 @@ export function PackageDetailDialog({
                 {version.sizeBytes != null ? (
                   <span className="text-muted">{formatBytes(version.sizeBytes)}</span>
                 ) : null}
-                <span className="ml-auto text-[11px] text-muted">
+                <span className="ml-auto text-xs text-muted">
                   {version.assets.length > 0
                     ? `${version.assets.length} platform build${version.assets.length === 1 ? '' : 's'}`
                     : version.downloadUrl
@@ -160,7 +160,7 @@ export function PackageDetailDialog({
                 <li key={`${variable.scope}-${variable.name}`} className="break-all">
                   <span className="font-mono text-fg">{variable.name}</span> ={' '}
                   <span>{variable.value}</span>{' '}
-                  <span className="text-[11px]">({variable.scope})</span>
+                  <span className="text-xs">({variable.scope})</span>
                 </li>
               ))}
             </ul>

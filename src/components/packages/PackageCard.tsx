@@ -44,7 +44,7 @@ export function PackageCard({
               </Badge>
             ) : null}
           </div>
-          <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[11px] text-muted">
+          <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-muted">
             <span className="font-mono">{pkg.id}</span>
             {defaultVersion ? <span>· v{defaultVersion.version}</span> : null}
             <span>· {categoryLabel(pkg.category)}</span>
@@ -60,7 +60,7 @@ export function PackageCard({
             {pkg.tags.slice(0, 4).map((tag) => (
               <span
                 key={tag}
-                className="rounded bg-surface-2 px-1.5 py-0.5 text-[10px] text-muted"
+                className="rounded bg-surface-2 px-1.5 py-0.5 text-xs text-muted"
               >
                 {tag}
               </span>
@@ -70,7 +70,7 @@ export function PackageCard({
       </div>
 
       <div className="mt-3 flex items-center justify-between gap-2 border-t border-border px-4 py-2.5">
-        <div className="flex min-w-0 items-center gap-1.5 text-[11px] text-muted">
+        <div className="flex min-w-0 items-center gap-1.5 text-xs text-muted">
           {defaultVersion?.sizeBytes != null ? (
             <span>{formatBytes(defaultVersion.sizeBytes)}</span>
           ) : (

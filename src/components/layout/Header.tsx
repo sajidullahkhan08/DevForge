@@ -40,10 +40,10 @@ export function Header() {
   const nextTheme: Theme = currentTheme === 'dark' ? 'light' : 'dark';
 
   return (
-    <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-border bg-surface/70 px-6 backdrop-blur">
+    <header className="flex h-16 shrink-0 items-center justify-between gap-4 border-b border-border bg-surface/70 px-6 backdrop-blur">
       <div className="min-w-0">
-        <h1 className="truncate text-sm font-semibold text-fg">{meta.title}</h1>
-        <p className="truncate text-[11px] text-muted">{meta.description}</p>
+        <h1 className="truncate text-base font-semibold text-fg">{meta.title}</h1>
+        <p className="truncate text-xs text-muted">{meta.description}</p>
       </div>
 
       <div className="flex shrink-0 items-center gap-2">
@@ -51,7 +51,7 @@ export function Header() {
           <button
             type="button"
             onClick={() => navigate('/queue')}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-accent/30 bg-accent-soft px-2.5 py-1 text-[11px] font-medium text-accent transition-colors hover:brightness-110"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-accent/30 bg-accent-soft px-2.5 py-1 text-xs font-medium text-accent transition-colors hover:brightness-110"
           >
             <Activity className="size-3.5 animate-pulse" aria-hidden="true" />
             <span className="max-w-32 truncate">Installing {running.packageId}</span>
@@ -60,7 +60,7 @@ export function Header() {
           <button
             type="button"
             onClick={() => navigate('/queue')}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border bg-surface-2 px-2.5 py-1 text-[11px] font-medium text-muted transition-colors hover:text-fg"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border bg-surface-2 px-2.5 py-1 text-xs font-medium text-muted transition-colors hover:text-fg"
           >
             {pendingCount} queued
           </button>

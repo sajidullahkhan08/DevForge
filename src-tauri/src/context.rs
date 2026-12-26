@@ -1017,7 +1017,7 @@ mod tests {
         let mutations = vec![
             EnvMutation::AddPath {
                 scope: EnvScope::User,
-                entries: vec!["C:\\tools\\bin".into()],
+                entries: vec!["/opt/tools/bin".into()],
                 strategy: Some(PathStrategy::Append),
             },
             EnvMutation::SetVariable {
@@ -1034,7 +1034,7 @@ mod tests {
         assert_eq!(applied.outcome, crate::types::PreviewOutcome::Applied);
         assert_eq!(
             ctx.env_get_path(EnvScope::User).unwrap(),
-            vec!["C:\\tools\\bin"]
+            vec!["/opt/tools/bin"]
         );
         assert_eq!(
             ctx.env_get_variable(EnvScope::User, "DEVFORGE_TEST_VAR")

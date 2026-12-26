@@ -15,7 +15,7 @@ use crate::types::{
     CheckType, InstallationMethod, OsFamily, PackageDefinition, VerificationCheck,
     VerificationCommand, VerificationOutcome, VerificationRun,
 };
-use crate::utils::path::expand_template;
+use crate::utils::path::{expand_template, resolve_path};
 
 /// How much output to keep as evidence for a check.
 const EVIDENCE_LIMIT: usize = 600;
@@ -229,8 +229,9 @@ impl VerificationService {
     fn run_file_check(&self, template: &str, install_dir: Option<&Path>) -> VerificationCheck {
         let started = Instant::now();
         let base = install_dir.unwrap_or_else(|| Path::new(""));
-        let path = expand_template(template, base);
-        let exists = Path::new(&path).exists();
+        let resolved = resolve_path(template, base);
+        let path = resolved.to_string_lossy().to_string();
+        let exists = resolved.exists();
         VerificationCheck {
             check_type: CheckType::File,
             name: format!("file: {path}"),

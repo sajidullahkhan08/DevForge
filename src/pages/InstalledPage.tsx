@@ -107,14 +107,14 @@ function VerificationHistoryDialog({
                 <span className="text-xs text-muted" title={formatDate(run.runAt)}>
                   {formatDate(run.runAt)}
                 </span>
-                <span className="ml-auto text-[11px] text-muted">
+                <span className="ml-auto text-xs text-muted">
                   {run.checks.filter((check) => check.passed).length}/{run.checks.length} checks passed
                 </span>
               </div>
               {run.checks.length > 0 ? (
                 <ul className="mt-2 space-y-1">
                   {run.checks.map((check, index) => (
-                    <li key={`${check.name}-${index}`} className="flex items-start gap-2 text-[11px]">
+                    <li key={`${check.name}-${index}`} className="flex items-start gap-2 text-xs">
                       {check.passed ? (
                         <CheckCircle2 className="mt-px size-3.5 shrink-0 text-success" aria-hidden="true" />
                       ) : (
@@ -280,7 +280,7 @@ export function InstalledPage() {
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <h3 className="text-sm font-semibold text-fg">{view.name}</h3>
-                          <span className="font-mono text-[11px] text-muted">{id}</span>
+                          <span className="font-mono text-xs text-muted">{id}</span>
                           <Badge tone="neutral">v{inst.version}</Badge>
                           {view.updateAvailable && view.latestVersion ? (
                             <Badge tone="info">
@@ -298,7 +298,7 @@ export function InstalledPage() {
                         {view.description ? (
                           <p className="mt-1 line-clamp-2 text-xs text-muted">{view.description}</p>
                         ) : null}
-                        <dl className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1 text-[11px] text-muted">
+                        <dl className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted">
                           <div className="flex gap-1">
                             <dt>Method:</dt>
                             <dd className="text-fg">{methodLabel(inst.method)}</dd>

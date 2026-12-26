@@ -27,7 +27,7 @@ export function Sidebar() {
     >
       <div
         className={cn(
-          'flex h-14 items-center gap-2.5 border-b border-border px-4',
+          'flex h-16 items-center gap-2.5 border-b border-border px-4',
           collapsed && 'justify-center px-0',
         )}
       >
@@ -37,7 +37,7 @@ export function Sidebar() {
         {!collapsed ? (
           <div className="min-w-0">
             <p className="truncate text-sm font-bold tracking-tight text-fg">DevForge</p>
-            <p className="truncate text-[10px] text-muted">Rust Edition</p>
+            <p className="truncate text-xs text-muted">Rust Edition</p>
           </div>
         ) : null}
       </div>
@@ -46,7 +46,7 @@ export function Sidebar() {
         {NAV_GROUPS.map((group) => (
           <div key={group.label}>
             {!collapsed ? (
-              <p className="px-2.5 pb-1.5 text-[10px] font-semibold tracking-wider text-muted uppercase">
+              <p className="px-2.5 pb-1.5 text-xs font-semibold tracking-wider text-muted uppercase">
                 {group.label}
               </p>
             ) : null}
@@ -69,7 +69,7 @@ export function Sidebar() {
                       end={item.to === '/'}
                       title={collapsed ? item.label : undefined}
                       className={cn(
-                        'group relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none',
+                        'group relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none',
                         collapsed && 'justify-center px-0',
                         active
                           ? 'bg-accent-soft text-accent'
@@ -87,8 +87,10 @@ export function Sidebar() {
                       {badge ? (
                         <span
                           className={cn(
-                            'flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-semibold',
-                            collapsed && 'absolute top-0.5 right-1 h-3 min-w-3 px-0.5 text-[8px]',
+                            'flex items-center justify-center rounded-full text-xs leading-none font-semibold',
+                            collapsed
+                              ? 'absolute top-0.5 right-0.5 h-4 min-w-4 px-1'
+                              : 'h-5 min-w-5 px-1.5',
                             badge.tone === 'accent'
                               ? 'bg-accent text-accent-fg'
                               : 'bg-danger text-white',
@@ -123,7 +125,7 @@ export function Sidebar() {
             <>
               <PanelLeftClose className="size-4" aria-hidden="true" />
               <span>Collapse</span>
-              <kbd className="ml-auto rounded border border-border bg-surface-2 px-1 text-[10px] text-muted">
+              <kbd className="ml-auto rounded border border-border bg-surface-2 px-1 text-xs text-muted">
                 Ctrl+B
               </kbd>
             </>

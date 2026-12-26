@@ -316,9 +316,12 @@ export const commands = {
 ## 5.7 Configuration Management
 
 ### Config File Location
-- **Windows**: `%APPDATA%\DevForge\config.json`
-- **macOS**: `~/Library/Application Support/DevForge/config.json`
-- **Linux**: `~/.config/devforge/config.json`
+- **Windows**: `%APPDATA%\DevForgeRust\config.json`
+- **macOS**: `~/Library/Application Support/DevForgeRust/config.json`
+- **Linux**: `~/.local/share/DevForgeRust/config.json`
+
+The `DevForgeRust` folder is deliberately distinct from the legacy Electron app's `%APPDATA%\devforge`
+(same path on case-insensitive Windows) so the two apps never share config or database files.
 
 ### Config Structure
 

@@ -72,7 +72,7 @@ function ToggleRow({
     <div className="flex items-center justify-between gap-4 py-2">
       <div className="min-w-0">
         <p className="text-xs font-medium text-fg">{label}</p>
-        <p className="mt-0.5 text-[11px] leading-relaxed text-muted">{description}</p>
+        <p className="mt-0.5 text-xs leading-relaxed text-muted">{description}</p>
       </div>
       <Switch checked={checked} onCheckedChange={onChange} label={label} />
     </div>
@@ -462,7 +462,7 @@ export function SettingsPage() {
                 <RotateCcw className="size-4" aria-hidden="true" />
                 Reset to defaults
               </Button>
-              <p className="text-[11px] leading-relaxed text-muted">
+              <p className="text-xs leading-relaxed text-muted">
                 Saving updates the install engine immediately — new installs use the new install
                 directory, environment scope and verification setting. Proxy changes apply on the next
                 launch.

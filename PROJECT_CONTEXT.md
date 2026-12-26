@@ -156,7 +156,7 @@ When you make a change:
 
 ## 9. Current State
 
-**Status**: Phase 8 - Release Build, Smoke Test & Final Polish complete (v2.0.0 built locally)
+**Status**: v2.0.0 production release - legacy DB isolation, typography scale, green cross-platform CI and automated GitHub Release publishing complete
 **Last Updated**: 2026-12-26
 
 **Recent Changes**:
@@ -168,10 +168,12 @@ When you make a change:
 - Phase 6 complete: `AppContext` facade + 40+ typed Tauri commands with `queue:event` forwarding and runtime-mutable engine options; React 19 frontend MVP (custom Tailwind 4 primitives, HashRouter, Zustand + TanStack Query, event bridge) covering Dashboard, Discover, Installed, Profiles, Queue, Environment, History, Settings and a Projects placeholder. 132 Rust tests + 42 frontend tests passing; `npm run build` clean.
 - Phase 7 complete: `ProjectService` (JSON project store, validated version pinning, project scanning with catalogue resolution, PowerShell + Bash activation script preview/generation with `{install_dir}` expansion and warnings), `AppContext` wrappers + 10 Tauri project commands, and a full Projects page (add/scan dialog with selectable suggestions, pin/unpin picker with installed-state badges, "Install pinned" plan review, script preview/copy/generate, remove confirm). 144 Rust tests + 47 frontend tests passing; `npm run build` clean.
 - Phase 8 complete: app-level `ErrorBoundary` with reload recovery, skip-to-content link + focusable main, window background colour and meta tags, full NSIS bundle metadata, rewritten `README.md` and build/testing docs. `npx tauri build` produced `devforge.exe` (11.05 MB) and `DevForge_2.0.0_x64-setup.exe` (3.98 MiB); release exe smoke-tested with an isolated `DEVFORGE_DATA_DIR` (stayed alive at ~23-31 MB working set across runs; created `config.json` + `devforge.db`). 144 Rust tests + 49 frontend tests (13 files) passing; clippy/fmt clean.
+- Production hardening (2026-12-26): fixed `Database error: Invalid column type Integer at index: 0, name: id` by moving the default data directory from `<user data>/DevForge` (same folder as the legacy Electron app's `%APPDATA%\devforge` on Windows) to `<user data>/DevForgeRust`, and hardening `Database::new` to validate table/column types, atomically back up incompatible databases to `devforge.db.bak` (with `-wal`/`-shm` sidecars) and recreate a fresh schema stamped with `PRAGMA application_id`. Enlarged the global type scale in `src/index.css` (Tailwind 4 `@theme`: xs 13px, sm 15px, base 17px, lg 20px, xl 24px, 2xl 30px, 3xl 36px) and replaced every arbitrary `text-[Npx]` utility with scale tokens; badge/step/list containers adjusted. Made Rust test fixtures platform-neutral (plus `resolve_path` for verification file checks) so Ubuntu CI passes 136 tests vs 146 on Windows; added `.github/workflows/release.yml` (tag `v*` / manual dispatch: tests, `npx tauri build`, installer artifact, GitHub Release) and upgraded CI actions to v7. 146 Rust tests (Windows) / 136 (Ubuntu WSL) + 49 frontend tests passing.
 
 **Next Steps**:
-1. Optional future work: code-sign the installer, add auto-update, dedicated database backup/restore UI, automated WebView2 E2E, and runtime validation/packaging on macOS and Linux.
-2. Update the starter catalogue with `node scripts/update-archive-catalogue.mjs` when new releases are desired.
+1. Push tag `v2.0.0` (after CI is green) to trigger the `Release` workflow, which publishes `DevForge_2.0.0_x64-setup.exe` to GitHub Releases.
+2. Optional future work: code-sign the installer, add auto-update, in-app database backup/restore, automated WebView2 E2E, and runtime validation/packaging on macOS and Linux.
+3. Update the starter catalogue with `node scripts/update-archive-catalogue.mjs` when new releases are desired.
 
 **Blockers**:
 - None. (macOS/Linux cannot be runtime-tested on this Windows machine; implementations will be compile-checked/best-effort.)

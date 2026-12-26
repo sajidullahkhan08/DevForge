@@ -95,9 +95,12 @@ pub fn default_data_dir() -> PathBuf {
             return PathBuf::from(custom);
         }
     }
+    // Keep a distinct directory from the legacy Electron DevForge, which uses
+    // `%APPDATA%\devforge` (case-insensitive same path on Windows) and owns a
+    // different `devforge.db` schema / `config.json`.
     dirs::data_dir()
         .unwrap_or_else(|| PathBuf::from("."))
-        .join("DevForge")
+        .join("DevForgeRust")
 }
 
 /// Partial update for settings; only present fields are applied.

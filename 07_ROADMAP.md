@@ -1,12 +1,15 @@
 # 07. Implementation Roadmap
 
-> **Actual progress (2026-12-25)**: All implementation phases (0-8) were delivered in a single
+> **Actual progress (2026-12-26)**: All implementation phases (0-8) were delivered in a single
 > day: scaffold, core domain/registry/catalogue, storage/config/download, discovery/planning,
 > platform/detection/verification/environment, install engine/queue, Tauri commands + React UI,
-> projects/activation scripts, and release build/polish (v2.0.0). The original month-based plan
+> projects/activation scripts, and release build/polish (v2.0.0). Post-release hardening then fixed
+> the legacy Electron database collision (data dir moved to `DevForgeRust` + foreign-schema backup
+> and recreate), enlarged the global typography scale, made Rust tests cross-platform, and added
+> CI/release workflows that publish the NSIS installer from `v*` tags. The original month-based plan
 > below is kept for historical context; see `PROJECT_CONTEXT.md`, `12_CHANGELOG.md` and
-> `13_DECISIONS_LOG.md` for what was actually built (for example, WinGet is invoked via its CLI
-> rather than a REST API since no public REST API exists).
+> `13_DECISIONS_LOG.md` (ADR-015) for what was actually built (for example, WinGet is invoked via its
+> CLI rather than a REST API since no public REST API exists).
 
 ## 7.1 Overview
 

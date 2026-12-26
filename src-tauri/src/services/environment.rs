@@ -423,30 +423,38 @@ mod tests {
         (platform, service, dir)
     }
 
+    /// Build a raw PATH string using the current platform's separator.
+    fn joined(entries: &[&str]) -> String {
+        let owned: Vec<String> = entries.iter().map(|entry| entry.to_string()).collect();
+        crate::utils::path::join_path_list(&owned)
+    }
+
     #[test]
     fn preview_is_non_destructive_and_reports_changes() {
         let (platform, svc, _dir) = setup();
+        let initial = joined(&["/opt/Windows", "/opt/Windows"]);
         platform
-            .set_env_var(EnvScope::User, "PATH", "C:\\Windows;C:\\Windows")
+            .set_env_var(EnvScope::User, "PATH", &initial)
             .unwrap();
         let preview = svc
             .preview(vec![
                 EnvMutation::AddPath {
                     scope: EnvScope::User,
-                    entries: vec!["C:\\Tools".into(), "c:\\windows".into()],
+                    entries: vec!["/opt/Tools".into(), "/opt/Windows/".into()],
                     strategy: Some(PathStrategy::Append),
                 },
                 EnvMutation::SetVariable {
                     scope: EnvScope::User,
                     name: "DEVFORGE_HOME".into(),
-                    value: "C:\\DevForge".into(),
+                    value: "/opt/DevForge".into(),
                 },
             ])
             .unwrap();
         assert_eq!(preview.outcome, PreviewOutcome::Applied);
+        let expected = joined(&["/opt/Windows", "/opt/Windows", "/opt/Tools"]);
         assert!(preview.changes.iter().any(|c| c.name == "PATH"
             && c.change_type == ChangeType::Modified
-            && c.new_value.as_deref() == Some("C:\\Windows;C:\\Windows;C:\\Tools")));
+            && c.new_value.as_deref() == Some(expected.as_str())));
         assert!(preview
             .changes
             .iter()
@@ -463,7 +471,7 @@ mod tests {
                 .get_env_var(EnvScope::User, "PATH")
                 .unwrap()
                 .as_deref(),
-            Some("C:\\Windows;C:\\Windows")
+            Some(initial.as_str())
         );
         assert!(svc.list_backups().unwrap().is_empty());
     }
@@ -471,8 +479,9 @@ mod tests {
     #[test]
     fn apply_creates_backup_and_revert_restores() {
         let (platform, svc, _dir) = setup();
+        let initial = joined(&["/opt/Windows"]);
         platform
-            .set_env_var(EnvScope::User, "PATH", "C:\\Windows")
+            .set_env_var(EnvScope::User, "PATH", &initial)
             .unwrap();
         platform
             .set_env_var(EnvScope::User, "EXISTING", "old")
@@ -482,7 +491,7 @@ mod tests {
             .apply(vec![
                 EnvMutation::AddPath {
                     scope: EnvScope::User,
-                    entries: vec!["C:\\Tools\\bin".into()],
+                    entries: vec!["/opt/Tools/bin".into()],
                     strategy: Some(PathStrategy::Prepend),
                 },
                 EnvMutation::SetVariable {
@@ -497,12 +506,13 @@ mod tests {
             ])
             .unwrap();
         assert_eq!(preview.outcome, PreviewOutcome::Applied);
+        let expected = joined(&["/opt/Tools/bin", "/opt/Windows"]);
         assert_eq!(
             platform
                 .get_env_var(EnvScope::User, "PATH")
                 .unwrap()
                 .as_deref(),
-            Some("C:\\Tools\\bin;C:\\Windows")
+            Some(expected.as_str())
         );
         assert_eq!(
             platform
@@ -521,7 +531,7 @@ mod tests {
                 .get_env_var(EnvScope::User, "PATH")
                 .unwrap()
                 .as_deref(),
-            Some("C:\\Windows")
+            Some(initial.as_str())
         );
         assert_eq!(
             platform
@@ -537,7 +547,11 @@ mod tests {
     fn already_satisfied_is_a_noop_without_backup() {
         let (platform, svc, _dir) = setup();
         platform
-            .set_env_var(EnvScope::User, "PATH", "C:\\Tools;C:\\Windows")
+            .set_env_var(
+                EnvScope::User,
+                "PATH",
+                &joined(&["/opt/Tools", "/opt/Windows"]),
+            )
             .unwrap();
         platform
             .set_env_var(EnvScope::User, "SAME", "value")
@@ -546,7 +560,7 @@ mod tests {
             .apply(vec![
                 EnvMutation::AddPath {
                     scope: EnvScope::User,
-                    entries: vec!["c:/tools".into()],
+                    entries: vec!["/opt/Tools/".into()],
                     strategy: None,
                 },
                 EnvMutation::SetVariable {
@@ -572,13 +586,17 @@ mod tests {
     fn remove_and_dedupe_path() {
         let (platform, svc, _dir) = setup();
         platform
-            .set_env_var(EnvScope::User, "PATH", "C:\\A;C:\\B;C:\\A")
+            .set_env_var(
+                EnvScope::User,
+                "PATH",
+                &joined(&["/opt/A", "/opt/B", "/opt/A"]),
+            )
             .unwrap();
         let preview = svc
             .preview(vec![
                 EnvMutation::RemovePath {
                     scope: EnvScope::User,
-                    entries: vec!["c:/b".into()],
+                    entries: vec!["/opt/B/".into()],
                 },
                 EnvMutation::DedupePath {
                     scope: EnvScope::User,
@@ -586,19 +604,23 @@ mod tests {
             ])
             .unwrap();
         let path = preview.changes.iter().find(|c| c.name == "PATH").unwrap();
-        assert_eq!(path.new_value.as_deref(), Some("C:\\A"));
+        assert_eq!(
+            path.new_value.as_deref(),
+            Some(joined(&["/opt/A"]).as_str())
+        );
         assert_eq!(path.change_type, ChangeType::Modified);
     }
 
     #[test]
     fn scope_is_isolated() {
         let (platform, svc, _dir) = setup();
+        let system_path = joined(&["/opt/System"]);
         platform
-            .set_env_var(EnvScope::System, "PATH", "C:\\System")
+            .set_env_var(EnvScope::System, "PATH", &system_path)
             .unwrap();
         svc.apply(vec![EnvMutation::AddPath {
             scope: EnvScope::User,
-            entries: vec!["C:\\UserTools".into()],
+            entries: vec!["/opt/UserTools".into()],
             strategy: None,
         }])
         .unwrap();
@@ -607,11 +629,11 @@ mod tests {
                 .get_env_var(EnvScope::System, "PATH")
                 .unwrap()
                 .as_deref(),
-            Some("C:\\System")
+            Some(system_path.as_str())
         );
         assert_eq!(
             svc.get_path(EnvScope::User).unwrap(),
-            vec!["C:\\UserTools".to_string()]
+            vec!["/opt/UserTools".to_string()]
         );
     }
 
@@ -664,11 +686,11 @@ mod tests {
             svc.get_variable(EnvScope::User, "FOO").unwrap().as_deref(),
             Some("bar")
         );
-        svc.set_path(EnvScope::User, &["C:\\X".into(), "C:\\Y".into()])
+        svc.set_path(EnvScope::User, &["/opt/X".into(), "/opt/Y".into()])
             .unwrap();
         assert_eq!(
             svc.get_path(EnvScope::User).unwrap(),
-            vec!["C:\\X", "C:\\Y"]
+            vec!["/opt/X", "/opt/Y"]
         );
         svc.remove_variable(EnvScope::User, "FOO").unwrap();
         assert_eq!(platform.get_env_var(EnvScope::User, "FOO").unwrap(), None);

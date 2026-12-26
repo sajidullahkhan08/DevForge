@@ -229,9 +229,10 @@ criterion_main!(benches);
 The planned tooling above (criterion, proptest, Playwright/WebDriver) was intentionally not adopted;
 the delivered project uses built-in Rust tests plus Vitest/Testing Library.
 
-### Rust backend - `cargo test --manifest-path src-tauri/Cargo.toml` (144 tests)
-- Inline `#[cfg(test)]` modules across types, version/text/path utilities, storage (SQLite in-memory + temp config files), registry + catalogue validation, discovery, planner, download (local mock HTTP server), archive extraction guards (zip/tar.gz), install engine + queue, platform/in-memory implementation, detection, verification, environment, projects and `AppContext` end-to-end workflows.
+### Rust backend - `cargo test --manifest-path src-tauri/Cargo.toml` (146 tests on Windows, 136 on Linux)
+- Inline `#[cfg(test)]` modules across types, version/text/path utilities, storage (SQLite in-memory + temp config files + legacy foreign-schema backup/recreate), registry + catalogue validation, discovery, planner, download (local mock HTTP server), archive extraction guards (zip/tar.gz), install engine + queue, platform/in-memory implementation, detection, verification, environment, projects and `AppContext` end-to-end workflows.
 - Tests use `tempfile` and an in-memory platform implementation so they run without admin rights or network access.
+- Cross-platform: test fixtures use host-neutral paths (POSIX-style entries joined with the platform separator via `utils::path::join_path_list`, or platform-appropriate commands) and Windows-only cases (registry/command/WinGet checks) are gated with `#[cfg(windows)]`, so the same suite runs on Windows and Linux CI with platform-specific tests excluded where appropriate. Verified on Windows (146 passed) and Ubuntu 24.04 WSL (136 passed).
 
 ### Frontend - `npm test` (Vitest + jsdom + Testing Library; 13 files, 49 tests)
 - `src/test/helpers.tsx` mocks `invoke` with per-command handlers and records calls (`callsFor`); `src/test/fixtures.ts` provides typed fixtures for every mocked command.
@@ -240,6 +241,8 @@ the delivered project uses built-in Rust tests plus Vitest/Testing Library.
 
 ### Manual / smoke coverage
 - Release binary startup smoke test (process stays alive, creates `config.json` + `devforge.db`) - see `10_BUILD_DEPLOY.md`.
+- Legacy-data isolation smoke test: release binary started with `DEVFORGE_DATA_DIR` pointing at a temp copy of the Electron `devforge.db` (foreign schema, `user_version=1`); the DB is moved to `devforge.db.bak` and a fresh schema is created, so Dashboard/Installed load instead of failing with an INTEGER-to-String mapping error.
+- CI: `.github/workflows/ci.yml` runs fmt, clippy, Rust tests (Windows + Ubuntu) and frontend build/tests; `.github/workflows/release.yml` runs both suites, builds the NSIS installer and publishes it to GitHub Releases on `v*` tags.
 - Not automated: real WinGet/network installs, interactive WebView2 GUI clicks, NSIS installer execution, macOS/Linux runtime checks.
 
 ## 9.9 Testing Checklist

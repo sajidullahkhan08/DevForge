@@ -368,7 +368,7 @@ mod tests {
         p.remove_env_var(EnvScope::User, "FOO").unwrap();
         assert_eq!(p.get_env_var(EnvScope::User, "FOO").unwrap(), None);
 
-        let entries = vec!["C:\\A".to_string(), "C:\\B".to_string()];
+        let entries = vec!["/opt/devforge/a".to_string(), "/opt/devforge/b".to_string()];
         p.set_path(EnvScope::User, &entries).unwrap();
         assert_eq!(p.get_path(EnvScope::User).unwrap(), entries);
     }
@@ -398,12 +398,12 @@ mod tests {
     #[test]
     fn merged_path_prepends_extra_dirs() {
         let p = InMemoryPlatform::new();
-        p.set_env_var(EnvScope::User, "PATH", "C:\\UserBin")
+        p.set_env_var(EnvScope::User, "PATH", "/opt/devforge/userbin")
             .unwrap();
-        let merged = merged_path_string(&p, &[PathBuf::from("C:\\Extra")]);
+        let merged = merged_path_string(&p, &[PathBuf::from("/opt/devforge/extra")]);
         let entries = crate::utils::path::split_path_list(&merged);
-        assert_eq!(entries[0], "C:\\Extra");
-        assert!(entries.iter().any(|e| e == "C:\\UserBin"));
+        assert_eq!(entries[0], "/opt/devforge/extra");
+        assert!(entries.iter().any(|e| e == "/opt/devforge/userbin"));
     }
 
     #[cfg(windows)]

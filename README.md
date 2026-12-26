@@ -7,6 +7,13 @@ tool versions per project and generates activation scripts for PowerShell and Ba
 Built with **Tauri 2** (Rust backend, WebView2/WKWebView/WebKit) and **React 19 + TypeScript +
 Tailwind CSS 4**.
 
+## Download
+
+Windows installers are published on the
+[GitHub Releases](https://github.com/sajidullahkhan08/DevForge/releases/latest) page as
+`DevForge_<version>_x64-setup.exe` (per-user NSIS install, x64). The installer is currently
+unsigned, so Windows SmartScreen shows an unknown-publisher prompt.
+
 ## Features
 
 - **Catalogue & discovery** - ranked identity-aware search over a curated starter catalogue of
@@ -49,9 +56,12 @@ npm run tauri build   # production build + NSIS installer
 src-tauri/Cargo.toml --all-targets -- -D warnings` lints the backend.
 
 The backend honours the `DEVFORGE_DATA_DIR` environment variable to relocate its data directory
-(default: the platform user data directory under `DevForge`, e.g. `%APPDATA%\DevForge` on
+(default: the platform user data directory under `DevForgeRust`, e.g. `%APPDATA%\DevForgeRust` on
 Windows). It stores `config.json`, `devforge.db` (SQLite), `projects.json`, downloads and installed
-tools there by default.
+tools there by default. The separate folder name keeps this edition away from the legacy Electron
+DevForge's `%APPDATA%\devforge` (the same path on case-insensitive Windows); if a foreign or
+incompatible `devforge.db` is ever found in the data directory, it is moved aside to
+`devforge.db.bak` and a fresh database is created.
 
 ## Project Layout
 
@@ -98,7 +108,7 @@ scripts/                  catalogue updater (scrapes GitHub release pages for re
 | [10_BUILD_DEPLOY.md](10_BUILD_DEPLOY.md) | Build, packaging & release notes |
 | [11_CONTEXT_UPDATE_LOOP.md](11_CONTEXT_UPDATE_LOOP.md) | Self-updating context instructions |
 | [12_CHANGELOG.md](12_CHANGELOG.md) | Change log (per phase) |
-| [13_DECISIONS_LOG.md](13_DECISIONS_LOG.md) | Architecture Decision Records (ADR-001..ADR-014) |
+| [13_DECISIONS_LOG.md](13_DECISIONS_LOG.md) | Architecture Decision Records (ADR-001..ADR-015) |
 | [14_GLOSSARY.md](14_GLOSSARY.md) | Domain terminology |
 | [15_AI_AGENT_GUIDE.md](15_AI_AGENT_GUIDE.md) | Guide for AI agents |
 

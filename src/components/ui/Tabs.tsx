@@ -37,7 +37,7 @@ export function Tabs<T extends string>({ value, onChange, options, className, ar
           >
             {option.label}
             {option.count != null ? (
-              <span className="rounded-full bg-surface-2 px-1.5 text-[10px] text-muted">{option.count}</span>
+              <span className="rounded-full bg-surface-2 px-1.5 text-xs text-muted">{option.count}</span>
             ) : null}
           </button>
         );

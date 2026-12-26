@@ -1,5 +1,45 @@
 # 12. Change Log
 
+## [2026-12-26] - Production Hardening: Legacy Data Isolation, Typography, Cross-Platform CI & Release Automation
+
+**Author**: AI Agent (OpenCode)
+**Type**: Fix / Enhancement / Release
+**Module**: Database / UI Renderer / Tests / CI-CD / Release
+
+### Changes
+- **Fixed Dashboard/Installed `Database error: Invalid column type Integer at index: 0, name: id`**: the legacy Electron app's database lives in `%APPDATA%\devforge` with `installations.id INTEGER PRIMARY KEY` and `PRAGMA user_version = 1`; the Rust edition's old `<user data dir>/DevForge` path resolved to the same folder on Windows, so migrations were skipped and integer ids failed to map as `String`. `default_data_dir()` now uses `<user data dir>/DevForgeRust` (`%APPDATA%\DevForgeRust` on Windows), isolating config, DB, projects, downloads and `unix_env.json` from the Electron app without touching its files.
+- **Foreign/incompatible database recovery**: `Database::new` now validates the expected tables/columns/types (`EXPECTED_SCHEMA`) before trusting `user_version`. Empty databases are migrated as before; incompatible files are renamed to `devforge.db.bak` (next free `.bak.N`) together with `-wal`/`-shm` sidecars, then a fresh schema is created. New databases are stamped with `PRAGMA application_id` (`DFV2` / `0x44465632`); compatible unstamped databases are adopted and stamped. Added regression tests for legacy-schema backup/recreate and unstamped adoption.
+- **App-wide larger typography**: defined a consistent Tailwind 4 `@theme` type scale in `src/index.css` (`xs` 13px, `sm` 15px, `base` 17px, `lg` 20px, `xl` 24px, `2xl` 30px, `3xl` 36px with matching line-heights) and set `body` to the base size. Replaced every arbitrary `text-[8px]`/`text-[10px]`/`text-[11px]`/`text-[13px]` utility across all pages and components with scale tokens; enlarged Sidebar/Header chrome to `h-16`, sidebar badges/icon containers, `PlanDialog` step number and `EnvironmentPage` index column to fit the larger type.
+- **Cross-platform Rust tests for Ubuntu CI**: converted path/environment/platform test fixtures from hardcoded `C:\...`/`;` assumptions to host-neutral POSIX entries joined with the platform separator, kept Windows-only command tests under `#[cfg(windows)]`, and made verification file checks resolve template separators via `utils::path::resolve_path` (fixes the last Ubuntu failure in `file_checks_pass_and_fail`). Ubuntu now runs the applicable 136 tests (Windows runs 146, including `#[cfg(windows)]` tests).
+- **CI & release automation**: updated `.github/workflows/ci.yml` actions to Node-24 versions (`actions/checkout@v7`, `actions/setup-node@v7`); added `.github/workflows/release.yml` triggered by `v*` tags and manual `workflow_dispatch` with `contents: write`: runs frontend + Rust tests, `npx tauri build`, uploads the NSIS installer artifact, and on tags publishes a GitHub Release with `DevForge_2.0.0_x64-setup.exe` via `softprops/action-gh-release@v3`.
+- Updated `README.md` (download section, `DevForgeRust` data path and foreign-DB backup behaviour), `05_DESIGN_DECISIONS.md`, `07_ROADMAP.md`, `PROJECT_CONTEXT.md`, `08_MODULE_SPECS/05_DATABASE.md`, `08_MODULE_SPECS/11_UI_RENDERER.md`, `09_TESTING_STRATEGY.md`, `10_BUILD_DEPLOY.md` and `13_DECISIONS_LOG.md` (ADR-015; corrected ADR-014 data-dir note).
+
+### Files Created
+- `.github/workflows/release.yml`
+
+### Files Modified
+- `src-tauri/src/types/settings.rs`, `src-tauri/src/storage/database.rs`, `src-tauri/src/services/environment.rs`, `src-tauri/src/services/verification.rs`, `src-tauri/src/platform/mod.rs`, `src-tauri/src/context.rs`, `src-tauri/src/utils/path.rs`
+- `src/index.css`, `src/components/layout/{Header,Sidebar}.tsx`, `src/components/install/PlanDialog.tsx`, `src/components/packages/{PackageCard,PackageDetailDialog}.tsx`, `src/components/environment/EnvPreviewDialog.tsx`, `src/components/ui/{Badge,Input,Tabs}.tsx`
+- `src/pages/{Dashboard,Discover,Environment,History,Installed,Profiles,Projects,Queue,Settings}Page.tsx`
+- `.github/workflows/ci.yml`
+- `README.md`, `05_DESIGN_DECISIONS.md`, `07_ROADMAP.md`, `PROJECT_CONTEXT.md`, `08_MODULE_SPECS/05_DATABASE.md`, `08_MODULE_SPECS/11_UI_RENDERER.md`, `09_TESTING_STRATEGY.md`, `10_BUILD_DEPLOY.md`, `12_CHANGELOG.md`, `13_DECISIONS_LOG.md`
+
+### Verification
+- `cargo fmt --manifest-path src-tauri/Cargo.toml --check` - clean.
+- `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings` - clean.
+- `cargo test --manifest-path src-tauri/Cargo.toml` - 146 tests passed on Windows; Ubuntu 24.04 WSL (`cargo test` with the Linux Tauri dependencies) - 136 tests passed, 0 failed.
+- `npm run build` - TypeScript strict check + Vite production build passed.
+- `npm test` - 13 test files, 49 tests passed.
+- Release exe smoke test against a temp copy of the legacy Electron database: incompatible `devforge.db` moved to `devforge.db.bak` (with WAL/SHM sidecars), fresh database created, app stayed running; legacy files at `%APPDATA%\devforge` were not modified.
+- GitHub Actions `CI` and `Release` workflows verified after pushing `main` and tag `v2.0.0`; the GitHub Release contains `DevForge_2.0.0_x64-setup.exe`.
+
+### Consequences
+**Positive**: Upgrading users with legacy Electron data no longer see Dashboard/Installed database errors; any foreign DB is preserved as a backup and self-healed; every screen and shared component uses one larger type scale; Windows and Linux CI pass the same suite; pushing a version tag publishes the installer automatically.
+
+**Negative**: An earlier Rust build's data in `%APPDATA%\DevForge` is not migrated automatically (it remains on disk); the `.bak` file is not surfaced in the UI; the Windows installer is still unsigned (SmartScreen warning) and CI publishes only the Windows NSIS bundle.
+
+---
+
 ## [2026-12-26] - Phase 8: Release Build, Smoke Test & Final Polish
 
 **Author**: AI Agent (OpenCode)

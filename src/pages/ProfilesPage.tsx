@@ -26,9 +26,9 @@ function ProfilePackageRow({ entry }: { entry: ProfilePackage }) {
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium text-fg">
           {pkg?.name ?? String(entry.packageId)}
-          {latest ? <span className="ml-1.5 text-[11px] font-normal text-muted">v{latest.version}</span> : null}
+          {latest ? <span className="ml-1.5 text-xs font-normal text-muted">v{latest.version}</span> : null}
         </p>
-        <p className="truncate text-[11px] text-muted">
+        <p className="truncate text-xs text-muted">
           <span className="font-mono">{String(entry.packageId)}</span>
           {pkg ? ` · ${categoryLabel(pkg.category)}` : ''}
         </p>
@@ -80,7 +80,7 @@ export function ProfilesPage() {
   return (
     <div className="grid gap-5 lg:grid-cols-[280px_1fr]">
       <div className="space-y-2">
-        <p className="px-1 text-[11px] font-semibold tracking-wider text-muted uppercase">
+        <p className="px-1 text-xs font-semibold tracking-wider text-muted uppercase">
           Curated profiles
         </p>
         <ul className="space-y-1.5">
@@ -108,10 +108,10 @@ export function ProfilesPage() {
                     </span>
                     {profile.builtin ? <Badge tone="neutral">Built-in</Badge> : null}
                   </div>
-                  <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-muted">
+                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted">
                     {profile.description}
                   </p>
-                  <p className="mt-1.5 text-[10px] text-muted">
+                  <p className="mt-1.5 text-xs text-muted">
                     {profile.packages.length} package{profile.packages.length === 1 ? '' : 's'}
                   </p>
                 </button>
@@ -141,7 +141,7 @@ export function ProfilesPage() {
             <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface-2/40 px-3.5 py-2.5">
               <div>
                 <p className="text-xs font-medium text-fg">Include optional packages</p>
-                <p className="mt-0.5 text-[11px] text-muted">
+                <p className="mt-0.5 text-xs text-muted">
                   {optionalCount} optional package{optionalCount === 1 ? '' : 's'} in this profile
                 </p>
               </div>
@@ -154,7 +154,7 @@ export function ProfilesPage() {
           ) : null}
 
           <div>
-            <p className="pb-1 text-[11px] font-semibold tracking-wider text-muted uppercase">
+            <p className="pb-1 text-xs font-semibold tracking-wider text-muted uppercase">
               Packages ({selectedPackages.length})
             </p>
             <ul className="divide-y divide-border">
@@ -165,7 +165,7 @@ export function ProfilesPage() {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-            <p className="text-[11px] text-muted">
+            <p className="text-xs text-muted">
               You will be able to review dependencies, warnings and environment changes before
               anything is queued.
             </p>

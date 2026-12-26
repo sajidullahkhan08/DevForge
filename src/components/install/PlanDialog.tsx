@@ -36,7 +36,7 @@ function StepRow({ step }: { step: PlanStep }) {
       )}
     >
       <div className="flex flex-wrap items-center gap-2">
-        <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-surface-2 text-[10px] font-semibold text-muted">
+        <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-surface-2 text-xs font-semibold text-muted">
           {step.order}
         </span>
         <span className="text-sm font-semibold text-fg">{step.name}</span>
@@ -47,11 +47,11 @@ function StepRow({ step }: { step: PlanStep }) {
             {step.dependencyKind === 'optional' ? 'Optional dependency' : 'Dependency'}
           </Badge>
         ) : null}
-        <span className="ml-auto text-[11px] text-muted">{methodLabel(step.method)}</span>
+        <span className="ml-auto text-xs text-muted">{methodLabel(step.method)}</span>
       </div>
 
       {step.alreadyInstalledVersion && step.action !== 'install' ? (
-        <p className="mt-1.5 text-[11px] text-muted">
+        <p className="mt-1.5 text-xs text-muted">
           Currently installed: v{step.alreadyInstalledVersion}
           {step.action === 'skip' ? ' — nothing to do' : ''}
         </p>
@@ -76,8 +76,8 @@ function StepRow({ step }: { step: PlanStep }) {
 
       {step.environmentChanges.length > 0 ? (
         <div className="mt-2">
-          <p className="text-[11px] font-medium text-fg">Environment changes</p>
-          <ul className="mt-0.5 space-y-0.5 text-[11px] text-muted">
+          <p className="text-xs font-medium text-fg">Environment changes</p>
+          <ul className="mt-0.5 space-y-0.5 text-xs text-muted">
             {step.environmentChanges.map((change) => (
               <li key={change} className="break-all">
                 • {change}
@@ -89,8 +89,8 @@ function StepRow({ step }: { step: PlanStep }) {
 
       {step.verificationChecks.length > 0 ? (
         <div className="mt-2">
-          <p className="text-[11px] font-medium text-fg">Verification checks</p>
-          <ul className="mt-0.5 space-y-0.5 text-[11px] text-muted">
+          <p className="text-xs font-medium text-fg">Verification checks</p>
+          <ul className="mt-0.5 space-y-0.5 text-xs text-muted">
             {step.verificationChecks.map((check) => (
               <li key={check} className="break-all">
                 • {check}
@@ -103,7 +103,7 @@ function StepRow({ step }: { step: PlanStep }) {
       {step.warnings.length > 0 ? (
         <ul className="mt-2 space-y-1">
           {step.warnings.map((warning) => (
-            <li key={warning} className="flex items-start gap-1.5 text-[11px] text-warning">
+            <li key={warning} className="flex items-start gap-1.5 text-xs text-warning">
               <AlertTriangle className="mt-px size-3 shrink-0" aria-hidden="true" />
               <span>{warning}</span>
             </li>
@@ -246,7 +246,7 @@ export function PlanDialog() {
         )}
 
         {plan.diskFreeBytes != null ? (
-          <p className="flex items-center gap-1.5 text-[11px] text-muted">
+          <p className="flex items-center gap-1.5 text-xs text-muted">
             <Package className="size-3.5" aria-hidden="true" />
             Free disk space at install root: {formatBytes(plan.diskFreeBytes)}
             {executable.length > 0 ? (
@@ -258,7 +258,7 @@ export function PlanDialog() {
           </p>
         ) : null}
 
-        <p className="text-[11px] text-muted">
+        <p className="text-xs text-muted">
           Packages are installed one at a time by the queue worker. You can watch progress and
           cancel at any time from the Queue page.
         </p>

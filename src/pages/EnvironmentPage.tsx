@@ -233,10 +233,10 @@ export function EnvironmentPage() {
                       key={`${entry}-${index}`}
                       className="group flex items-center gap-2 rounded-lg border border-border bg-surface-2/40 py-1.5 pr-1.5 pl-3"
                     >
-                      <span className="w-5 shrink-0 text-right text-[10px] text-muted">
+                      <span className="w-7 shrink-0 text-right text-xs text-muted">
                         {index + 1}
                       </span>
-                      <span className="min-w-0 flex-1 font-mono text-[11px] break-all text-fg">
+                      <span className="min-w-0 flex-1 font-mono text-xs break-all text-fg">
                         {entry}
                       </span>
                       <Button
@@ -404,14 +404,14 @@ export function EnvironmentPage() {
                         </span>
                         <Badge tone="neutral">{scopeLabel(backup.scope)}</Badge>
                         <span
-                          className="ml-auto text-[10px] text-muted"
+                          className="ml-auto text-xs text-muted"
                           title={formatDate(backup.createdAt)}
                         >
                           {formatRelative(backup.createdAt)}
                         </span>
                       </div>
                       {backup.description ? (
-                        <p className="mt-1 text-[11px] text-muted">{backup.description}</p>
+                        <p className="mt-1 text-xs text-muted">{backup.description}</p>
                       ) : null}
                       <div className="mt-2 flex justify-end">
                         <Button
@@ -434,7 +434,7 @@ export function EnvironmentPage() {
             <CardHeader>
               <CardTitle>How it works</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-2 text-[11px] leading-relaxed text-muted">
+            <CardContent className="space-y-2 text-xs leading-relaxed text-muted">
               <p>
                 <span className="font-medium text-fg">Preview first.</span> Values are shown as
                 before/after before anything is written to the registry or shell profile.

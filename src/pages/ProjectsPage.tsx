@@ -198,7 +198,7 @@ function AddProjectDialog({
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="min-w-0">
                 <p className="text-xs font-semibold text-fg">Scan results</p>
-                <p className="mt-0.5 font-mono text-[11px] break-all text-muted">{scan.path}</p>
+                <p className="mt-0.5 font-mono text-xs break-all text-muted">{scan.path}</p>
               </div>
               {scan.detectedFiles.length > 0 ? (
                 <div className="flex flex-wrap items-center gap-1">
@@ -218,7 +218,7 @@ function AddProjectDialog({
               </p>
             ) : (
               <div>
-                <p className="pb-1 text-[11px] font-semibold tracking-wider text-muted uppercase">
+                <p className="pb-1 text-xs font-semibold tracking-wider text-muted uppercase">
                   Suggested pins ({selectedCount} of {scan.suggestions.length} selected)
                 </p>
                 <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
@@ -248,7 +248,7 @@ function AddProjectDialog({
                               <span className="text-sm font-medium text-fg">
                                 {suggestion.packageName}
                               </span>
-                              <span className="font-mono text-[11px] text-muted">
+                              <span className="font-mono text-xs text-muted">
                                 {suggestion.packageId}
                               </span>
                               {candidate ? (
@@ -257,16 +257,16 @@ function AddProjectDialog({
                                 <Badge tone="warning">No catalogue version</Badge>
                               )}
                               {suggestion.source ? (
-                                <span className="font-mono text-[10px] text-muted">
+                                <span className="font-mono text-xs text-muted">
                                   {suggestion.source}
                                 </span>
                               ) : null}
                             </span>
-                            <span className="mt-0.5 block text-[11px] leading-relaxed text-muted">
+                            <span className="mt-0.5 block text-xs leading-relaxed text-muted">
                               {suggestion.reason}
                             </span>
                             {unmatched ? (
-                              <span className="mt-0.5 block text-[11px] leading-relaxed text-warning">
+                              <span className="mt-0.5 block text-xs leading-relaxed text-warning">
                                 Requested {suggestion.requestedVersion} is not in the catalogue
                                 {suggestion.latestVersion
                                   ? ` — v${suggestion.latestVersion} will be pinned instead`
@@ -275,7 +275,7 @@ function AddProjectDialog({
                               </span>
                             ) : null}
                             {suggestion.requestedVersion && suggestion.resolvedVersion ? (
-                              <span className="mt-0.5 block text-[11px] text-success">
+                              <span className="mt-0.5 block text-xs text-success">
                                 Matches requested {suggestion.requestedVersion}
                               </span>
                             ) : null}
@@ -299,7 +299,7 @@ function AddProjectDialog({
             ) : null}
           </div>
         ) : (
-          <p className="text-[11px] leading-relaxed text-muted">
+          <p className="text-xs leading-relaxed text-muted">
             Tip: use <span className="font-medium text-fg">Scan folder</span> to detect toolchain
             files such as <span className="font-mono">.nvmrc</span>,{' '}
             <span className="font-mono">rust-toolchain.toml</span>,{' '}
@@ -519,7 +519,7 @@ export function ProjectsPage() {
     <div className="grid gap-5 lg:grid-cols-[300px_1fr]">
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-2 px-1">
-          <p className="text-[11px] font-semibold tracking-wider text-muted uppercase">
+          <p className="text-xs font-semibold tracking-wider text-muted uppercase">
             Projects ({list.length})
           </p>
           <Button size="sm" onClick={() => setAddOpen(true)}>
@@ -558,12 +558,12 @@ export function ProjectsPage() {
                     </Badge>
                   </div>
                   <p
-                    className="mt-1 truncate font-mono text-[11px] text-muted"
+                    className="mt-1 truncate font-mono text-xs text-muted"
                     title={project.path}
                   >
                     {shortPath(project.path, 34)}
                   </p>
-                  <p className="mt-1 text-[10px] text-muted">
+                  <p className="mt-1 text-xs text-muted">
                     Updated {formatRelative(project.updatedAt)}
                   </p>
                 </button>
@@ -584,7 +584,7 @@ export function ProjectsPage() {
                     {pinnedEntries.length} pin{pinnedEntries.length === 1 ? '' : 's'}
                   </Badge>
                 </div>
-                <CardDescription className="mt-1 font-mono text-[11px] break-all">
+                <CardDescription className="mt-1 font-mono text-xs break-all">
                   {selected.path}
                 </CardDescription>
               </div>
@@ -628,7 +628,7 @@ export function ProjectsPage() {
             <section aria-labelledby="pinned-heading">
               <h3
                 id="pinned-heading"
-                className="pb-1 text-[11px] font-semibold tracking-wider text-muted uppercase"
+                className="pb-1 text-xs font-semibold tracking-wider text-muted uppercase"
               >
                 Pinned versions
               </h3>
@@ -656,11 +656,11 @@ export function ProjectsPage() {
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-medium text-fg">
                             {label}
-                            <span className="ml-1.5 font-mono text-[11px] font-normal text-muted">
+                            <span className="ml-1.5 font-mono text-xs font-normal text-muted">
                               {packageId}
                             </span>
                           </p>
-                          <p className="truncate text-[11px] text-muted">
+                          <p className="truncate text-xs text-muted">
                             {pkg ? categoryLabel(pkg.category) : 'Not in the current catalogue'}
                           </p>
                         </div>
@@ -737,7 +737,7 @@ export function ProjectsPage() {
                 </Button>
               </div>
               {catalogue.isError ? (
-                <p className="mt-2 text-[11px] text-danger">
+                <p className="mt-2 text-xs text-danger">
                   Could not load the catalogue for the package picker: {errorMessage(catalogue.error)}
                 </p>
               ) : null}
@@ -748,11 +748,11 @@ export function ProjectsPage() {
                 <div>
                   <h3
                     id="activation-heading"
-                    className="text-[11px] font-semibold tracking-wider text-muted uppercase"
+                    className="text-xs font-semibold tracking-wider text-muted uppercase"
                   >
                     Activation scripts
                   </h3>
-                  <p className="mt-1 text-[11px] leading-relaxed text-muted">
+                  <p className="mt-1 text-xs leading-relaxed text-muted">
                     Scripts are written to <span className="font-mono">.devforge/</span> in the
                     project folder. Source them in a shell to prepend pinned tool directories to
                     PATH and export pinned variables for that session only.
@@ -794,7 +794,7 @@ export function ProjectsPage() {
                     />
                     {activeScript ? (
                       <span
-                        className="min-w-0 truncate font-mono text-[11px] text-muted"
+                        className="min-w-0 truncate font-mono text-xs text-muted"
                         title={activeScript.path}
                       >
                         {shortPath(activeScript.path, 52)}
@@ -805,7 +805,7 @@ export function ProjectsPage() {
                   {activeScript ? (
                     <div className="overflow-hidden rounded-lg border border-border bg-surface-2/40">
                       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-1.5">
-                        <span className="text-[11px] text-muted">
+                        <span className="text-xs text-muted">
                           Preview only — use{' '}
                           <span className="font-medium text-fg">Generate scripts</span> to write
                           both files.
@@ -819,7 +819,7 @@ export function ProjectsPage() {
                           Copy
                         </Button>
                       </div>
-                      <pre className="max-h-72 overflow-auto p-3 font-mono text-[11px] leading-relaxed text-fg">
+                      <pre className="max-h-72 overflow-auto p-3 font-mono text-xs leading-relaxed text-fg">
                         {activeScript.content}
                       </pre>
                     </div>

@@ -218,7 +218,7 @@ export function HistoryPage() {
                         <Badge tone="neutral">{activity.type}</Badge>
                         <Badge tone={levelTone(activity.level)}>{activity.level}</Badge>
                         {activity.packageId ? (
-                          <span className="font-mono text-[10px] text-muted">{activity.packageId}</span>
+                          <span className="font-mono text-xs text-muted">{activity.packageId}</span>
                         ) : null}
                       </div>
                       {activity.message ? (
@@ -226,7 +226,7 @@ export function HistoryPage() {
                       ) : null}
                     </div>
                     <span
-                      className="shrink-0 text-[11px] whitespace-nowrap text-muted"
+                      className="shrink-0 text-xs whitespace-nowrap text-muted"
                       title={formatDate(activity.createdAt)}
                     >
                       {formatRelative(activity.createdAt)}

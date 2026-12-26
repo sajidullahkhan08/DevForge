@@ -36,7 +36,7 @@ export function Field({ label, htmlFor, hint, className, children }: FieldProps)
         {label}
       </label>
       {children}
-      {hint ? <p className="text-[11px] leading-relaxed text-muted">{hint}</p> : null}
+      {hint ? <p className="text-xs leading-relaxed text-muted">{hint}</p> : null}
     </div>
   );
 }

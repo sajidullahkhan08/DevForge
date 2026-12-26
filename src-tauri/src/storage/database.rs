@@ -13,6 +13,71 @@ use crate::types::{
 };
 
 const SCHEMA_VERSION: i64 = 1;
+/// SQLite `application_id` stamped on databases created by this backend
+/// ("DFV2" in ASCII). Used to detect foreign/legacy database files.
+const APPLICATION_ID: i32 = 0x4446_5632;
+
+/// Column layout expected for each table in schema version 1. Used to reject
+/// (and safely back up) databases created by other applications, such as the
+/// legacy Electron DevForge which also used `%APPDATA%\devforge\devforge.db`.
+const EXPECTED_SCHEMA: &[(&str, &[(&str, &str)])] = &[
+    (
+        "installations",
+        &[
+            ("id", "TEXT"),
+            ("package_id", "TEXT"),
+            ("version", "TEXT"),
+            ("method", "TEXT"),
+            ("source", "TEXT"),
+            ("install_dir", "TEXT"),
+            ("detected_version", "TEXT"),
+            ("available_version", "TEXT"),
+            ("verification_status", "TEXT"),
+            ("env_status", "TEXT"),
+            ("is_active", "INTEGER"),
+            ("installed_at", "TEXT"),
+            ("updated_at", "TEXT"),
+        ],
+    ),
+    (
+        "verification_runs",
+        &[
+            ("id", "TEXT"),
+            ("package_id", "TEXT"),
+            ("run_at", "TEXT"),
+            ("outcome", "TEXT"),
+            ("checks", "TEXT"),
+        ],
+    ),
+    (
+        "activities",
+        &[
+            ("id", "TEXT"),
+            ("type", "TEXT"),
+            ("level", "TEXT"),
+            ("title", "TEXT"),
+            ("message", "TEXT"),
+            ("package_id", "TEXT"),
+            ("created_at", "TEXT"),
+        ],
+    ),
+    (
+        "queue_items",
+        &[
+            ("id", "TEXT"),
+            ("package_id", "TEXT"),
+            ("version", "TEXT"),
+            ("state", "TEXT"),
+            ("position", "INTEGER"),
+            ("plan_id", "TEXT"),
+            ("is_dependency", "INTEGER"),
+            ("error", "TEXT"),
+            ("attempts", "INTEGER"),
+            ("created_at", "TEXT"),
+            ("updated_at", "TEXT"),
+        ],
+    ),
+];
 
 const INITIAL_SCHEMA: &str = r#"
 CREATE TABLE IF NOT EXISTS installations (
@@ -78,32 +143,53 @@ pub struct Database {
 
 impl Database {
     /// Open (or create) the database file and run migrations.
+    ///
+    /// A database file with a foreign or incompatible schema (for example the
+    /// legacy Electron DevForge database) is moved aside to `<name>.bak`
+    /// instead of failing every query, and a fresh schema is created.
     pub fn new(path: &Path) -> Result<Self> {
         if let Some(parent) = path.parent() {
             if !parent.as_os_str().is_empty() {
                 std::fs::create_dir_all(parent)?;
             }
         }
-        let conn = Connection::open(path)?;
-        let db = Self {
+
+        let mut conn = match Self::open_prepared(path) {
+            Ok(conn) => conn,
+            Err(_) => {
+                backup_database_files(path)?;
+                Self::open_prepared(path)?
+            }
+        };
+
+        if !schema_is_compatible(&conn)? {
+            drop(conn);
+            backup_database_files(path)?;
+            conn = Self::open_prepared(path)?;
+        }
+
+        migrate_connection(&conn)?;
+        Ok(Self {
             conn: Mutex::new(conn),
             path: path.to_path_buf(),
-        };
-        db.configure()?;
-        db.migrate()?;
-        Ok(db)
+        })
+    }
+
+    fn open_prepared(path: &Path) -> Result<Connection> {
+        let conn = Connection::open(path)?;
+        configure_connection(&conn)?;
+        Ok(conn)
     }
 
     /// Open an in-memory database (used by tests).
     pub fn open_in_memory() -> Result<Self> {
         let conn = Connection::open_in_memory()?;
-        let db = Self {
+        configure_connection(&conn)?;
+        migrate_connection(&conn)?;
+        Ok(Self {
             conn: Mutex::new(conn),
             path: PathBuf::from(":memory:"),
-        };
-        db.configure()?;
-        db.migrate()?;
-        Ok(db)
+        })
     }
 
     pub fn path(&self) -> &Path {
@@ -116,23 +202,10 @@ impl Database {
             .map_err(|_| AppError::Other("database lock poisoned".into()))
     }
 
-    fn configure(&self) -> Result<()> {
-        let conn = self.lock()?;
-        conn.pragma_update(None, "journal_mode", "WAL")?;
-        conn.pragma_update(None, "foreign_keys", "ON")?;
-        conn.busy_timeout(std::time::Duration::from_secs(5))?;
-        Ok(())
-    }
-
     /// Apply pending migrations based on `PRAGMA user_version`.
     pub fn migrate(&self) -> Result<()> {
         let conn = self.lock()?;
-        let version: i64 = conn.query_row("PRAGMA user_version", [], |row| row.get(0))?;
-        if version < 1 {
-            conn.execute_batch(INITIAL_SCHEMA)?;
-            conn.pragma_update(None, "user_version", SCHEMA_VERSION)?;
-        }
-        Ok(())
+        migrate_connection(&conn)
     }
 
     pub fn schema_version(&self) -> Result<i64> {
@@ -605,6 +678,99 @@ impl Database {
     }
 }
 
+fn configure_connection(conn: &Connection) -> Result<()> {
+    conn.pragma_update(None, "journal_mode", "WAL")?;
+    conn.pragma_update(None, "foreign_keys", "ON")?;
+    conn.busy_timeout(std::time::Duration::from_secs(5))?;
+    Ok(())
+}
+
+fn migrate_connection(conn: &Connection) -> Result<()> {
+    let version: i64 = conn.query_row("PRAGMA user_version", [], |row| row.get(0))?;
+    if version < 1 {
+        conn.execute_batch(INITIAL_SCHEMA)?;
+        conn.pragma_update(None, "user_version", SCHEMA_VERSION)?;
+    }
+    conn.pragma_update(None, "application_id", APPLICATION_ID)?;
+    Ok(())
+}
+
+/// True when the database is empty or contains exactly our schema tables and
+/// columns. Foreign databases (for example the Electron app's schema, where
+/// `installations.id` is an INTEGER) return false.
+fn schema_is_compatible(conn: &Connection) -> Result<bool> {
+    let tables: Vec<String> = {
+        let mut stmt = conn.prepare(
+            "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'",
+        )?;
+        let rows = stmt.query_map([], |row| row.get(0))?;
+        rows.collect::<rusqlite::Result<Vec<_>>>()?
+    };
+    if tables.is_empty() {
+        return Ok(true);
+    }
+    for (table, expected) in EXPECTED_SCHEMA {
+        if !tables.iter().any(|name| name == table) {
+            return Ok(false);
+        }
+        let mut stmt = conn.prepare(&format!("PRAGMA table_info({table})"))?;
+        let columns: Vec<(String, String)> = stmt
+            .query_map([], |row| {
+                Ok((
+                    row.get::<_, String>(1)?,
+                    row.get::<_, String>(2)?.to_ascii_uppercase(),
+                ))
+            })?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        if columns.len() != expected.len()
+            || columns.iter().zip(expected.iter()).any(
+                |((name, kind), (expected_name, expected_kind))| {
+                    name != expected_name || kind != expected_kind
+                },
+            )
+        {
+            return Ok(false);
+        }
+    }
+    Ok(true)
+}
+
+fn sidecar_path(path: &Path, suffix: &str) -> PathBuf {
+    let mut os = path.as_os_str().to_os_string();
+    os.push(suffix);
+    PathBuf::from(os)
+}
+
+/// Move an incompatible database (and any SQLite WAL sidecars) aside to a
+/// unique `.bak` name so a fresh database can be created at `path`.
+fn backup_database_files(path: &Path) -> Result<Option<PathBuf>> {
+    if !path.exists() {
+        return Ok(None);
+    }
+    let file_name = path
+        .file_name()
+        .map(|name| name.to_string_lossy().to_string())
+        .unwrap_or_else(|| "database".to_string());
+    let parent = path.parent().unwrap_or_else(|| Path::new("."));
+    let mut backup = parent.join(format!("{file_name}.bak"));
+    let mut counter = 1u32;
+    while backup.exists() {
+        backup = parent.join(format!("{file_name}.bak.{counter}"));
+        counter += 1;
+    }
+    std::fs::rename(path, &backup)?;
+    for suffix in ["-wal", "-shm"] {
+        let sidecar = sidecar_path(path, suffix);
+        if sidecar.exists() {
+            let sidecar_backup = sidecar_path(&backup, suffix);
+            if std::fs::rename(&sidecar, &sidecar_backup).is_err() {
+                let _ = std::fs::remove_file(&sidecar);
+            }
+        }
+    }
+    Ok(Some(backup))
+}
+
 fn parse_dt(raw: &str) -> DateTime<Utc> {
     DateTime::parse_from_rfc3339(raw)
         .map(|dt| dt.with_timezone(&Utc))
@@ -796,5 +962,87 @@ mod tests {
         let cleared = db.clear_finished_queue_items().unwrap();
         assert_eq!(cleared, 1);
         assert!(db.list_queue_items().unwrap().is_empty());
+    }
+
+    #[test]
+    fn legacy_foreign_database_is_backed_up_and_recreated() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("devforge.db");
+        {
+            // Schema of the legacy Electron DevForge (INTEGER installation id).
+            let conn = Connection::open(&path).unwrap();
+            conn.execute_batch(
+                r#"
+                CREATE TABLE installations (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    package_id TEXT NOT NULL,
+                    version TEXT NOT NULL,
+                    method TEXT NOT NULL,
+                    source TEXT NOT NULL,
+                    install_dir TEXT,
+                    status TEXT,
+                    verification_status TEXT,
+                    detected_version TEXT,
+                    available_version TEXT,
+                    env_status TEXT,
+                    is_active INTEGER,
+                    installed_at TEXT,
+                    updated_at TEXT
+                );
+                CREATE TABLE verification_runs (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    package_id TEXT NOT NULL,
+                    version TEXT,
+                    transaction_id TEXT,
+                    status TEXT,
+                    started_at TEXT,
+                    finished_at TEXT
+                );
+                INSERT INTO installations (package_id, version, method, source, is_active)
+                    VALUES ('ripgrep', '16.0.0', 'archive', 'catalogue', 1);
+                PRAGMA user_version = 1;
+                "#,
+            )
+            .unwrap();
+        }
+
+        let db = Database::new(&path).unwrap();
+        assert!(dir.path().join("devforge.db.bak").exists());
+        // Fresh schema works and the stale foreign rows are not exposed.
+        assert!(db.list_installations(true).unwrap().is_empty());
+        let inst = sample_installation("ripgrep", "16.0.0");
+        db.record_installation(&inst).unwrap();
+        let loaded = db.list_installations(true).unwrap();
+        assert_eq!(loaded.len(), 1);
+        assert_eq!(loaded[0].id, inst.id);
+        // Opening again keeps the data and does not create another backup.
+        drop(db);
+        let db = Database::new(&path).unwrap();
+        assert_eq!(db.list_installations(true).unwrap().len(), 1);
+        assert!(!dir.path().join("devforge.db.bak.1").exists());
+    }
+
+    #[test]
+    fn compatible_database_without_application_id_is_adopted() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("devforge.db");
+        {
+            let db = Database::new(&path).unwrap();
+            db.record_installation(&sample_installation("fd", "10.5.2"))
+                .unwrap();
+        }
+        {
+            let conn = Connection::open(&path).unwrap();
+            conn.pragma_update(None, "application_id", 0).unwrap();
+        }
+        let db = Database::new(&path).unwrap();
+        assert_eq!(db.list_installations(true).unwrap().len(), 1);
+        assert!(!dir.path().join("devforge.db.bak").exists());
+        let app_id: i32 = db
+            .lock()
+            .unwrap()
+            .query_row("PRAGMA application_id", [], |row| row.get(0))
+            .unwrap();
+        assert_eq!(app_id, APPLICATION_ID);
     }
 }
