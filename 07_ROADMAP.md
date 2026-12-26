@@ -1,5 +1,13 @@
 # 07. Implementation Roadmap
 
+> **Actual progress (2026-12-25)**: All implementation phases (0-8) were delivered in a single
+> day: scaffold, core domain/registry/catalogue, storage/config/download, discovery/planning,
+> platform/detection/verification/environment, install engine/queue, Tauri commands + React UI,
+> projects/activation scripts, and release build/polish (v2.0.0). The original month-based plan
+> below is kept for historical context; see `PROJECT_CONTEXT.md`, `12_CHANGELOG.md` and
+> `13_DECISIONS_LOG.md` for what was actually built (for example, WinGet is invoked via its CLI
+> rather than a REST API since no public REST API exists).
+
 ## 7.1 Overview
 
 Total estimated time: 7-11 months

@@ -134,9 +134,11 @@ pub fn migrate(conn: &Connection) -> Result<()> {
 - [x] Migration system
 - [x] CRUD operations
 - [x] Indexes
-- [ ] Backup/restore
 - [x] Tests written
+- [ ] Backup/restore
 
 ### Implementation Notes (2026-12-25)
 - Implemented in `src-tauri/src/storage/database.rs`. Schema version 1 is applied via `PRAGMA user_version`.
-- `verification_runs` intentionally has no foreign key (`installations.package_id` is not unique) — only an index. `queue_items` adds `plan_id`, `is_dependency`, `error` and `attempts`; `installations` adds `env_status`.
+- `verification_runs` intentionally has no foreign key (`installations.package_id` is not unique) - only an index. `queue_items` adds `plan_id`, `is_dependency`, `error` and `attempts`; `installations` adds `env_status`.
+- Backup/restore remains open by design: settings reset and per-change environment backups exist in `ConfigService`/`EnvironmentService` (see ADR-012/ADR-013), but there is no copy/restore of the SQLite file itself in the UI (ADR-014).
+- WAL journal mode is used; a manual backup should copy `devforge.db` (plus `-wal`/`-shm` if present) with the app closed.

@@ -156,8 +156,8 @@ When you make a change:
 
 ## 9. Current State
 
-**Status**: Phase 8 - Release Build, Smoke Tests & Final Polish (next)
-**Last Updated**: 2026-12-25
+**Status**: Phase 8 - Release Build, Smoke Test & Final Polish complete (v2.0.0 built locally)
+**Last Updated**: 2026-12-26
 
 **Recent Changes**:
 - Phase 1 complete: domain types, version/text/path utilities, registry service, 19-package starter catalogue (11 archive with real checksums, 8 WinGet) and 9 profiles. 22 tests passing.
@@ -167,9 +167,11 @@ When you make a change:
 - Phase 5 complete: safe archive extraction (zip/tar.gz with traversal/symlink/size guards), install engine (download cache, extract, configure env, verify, record, rollback, WinGet/OfficialInstaller support, uninstall), serialized queue with progress events, pause/resume/cancel/retry/reorder, catalogue updater rewritten to scrape GitHub release pages with direct download URLs. 118 tests passing.
 - Phase 6 complete: `AppContext` facade + 40+ typed Tauri commands with `queue:event` forwarding and runtime-mutable engine options; React 19 frontend MVP (custom Tailwind 4 primitives, HashRouter, Zustand + TanStack Query, event bridge) covering Dashboard, Discover, Installed, Profiles, Queue, Environment, History, Settings and a Projects placeholder. 132 Rust tests + 42 frontend tests passing; `npm run build` clean.
 - Phase 7 complete: `ProjectService` (JSON project store, validated version pinning, project scanning with catalogue resolution, PowerShell + Bash activation script preview/generation with `{install_dir}` expansion and warnings), `AppContext` wrappers + 10 Tauri project commands, and a full Projects page (add/scan dialog with selectable suggestions, pin/unpin picker with installed-state badges, "Install pinned" plan review, script preview/copy/generate, remove confirm). 144 Rust tests + 47 frontend tests passing; `npm run build` clean.
+- Phase 8 complete: app-level `ErrorBoundary` with reload recovery, skip-to-content link + focusable main, window background colour and meta tags, full NSIS bundle metadata, rewritten `README.md` and build/testing docs. `npx tauri build` produced `devforge.exe` (11.05 MB) and `DevForge_2.0.0_x64-setup.exe` (3.98 MiB); release exe smoke-tested with an isolated `DEVFORGE_DATA_DIR` (stayed alive at ~23-31 MB working set across runs; created `config.json` + `devforge.db`). 144 Rust tests + 49 frontend tests (13 files) passing; clippy/fmt clean.
 
 **Next Steps**:
-1. Phase 8: release build/packaging (Tauri bundle / NSIS), smoke-test built app, accessibility & keyboard polish, final docs.
+1. Optional future work: code-sign the installer, add auto-update, dedicated database backup/restore UI, automated WebView2 E2E, and runtime validation/packaging on macOS and Linux.
+2. Update the starter catalogue with `node scripts/update-archive-catalogue.mjs` when new releases are desired.
 
 **Blockers**:
 - None. (macOS/Linux cannot be runtime-tested on this Windows machine; implementations will be compile-checked/best-effort.)

@@ -1,66 +1,104 @@
 # DevForge - Rust Edition
 
-## Project Identity
+DevForge is a lightweight desktop application that installs, verifies, configures, updates and
+removes developer tools (languages, runtimes, utilities) from a curated catalogue. It also pins
+tool versions per project and generates activation scripts for PowerShell and Bash.
 
-| Field | Value |
-|---|---|
-| **Project Name** | DevForge (Rust Edition) |
-| **Repository** | `DevForge/` (inside original DevForge project) |
-| **Target Platform** | Windows (primary), macOS (secondary), Linux (tertiary) |
-| **Core Language** | Rust (backend) + TypeScript/React (frontend) |
-| **Framework** | Tauri 2.x (WebView2/WKWebView/WebKit) |
-| **Status** | Planning / Pre-Implementation |
-| **Original Project** | DevForge (Electron/TypeScript) - Windows-only desktop app |
+Built with **Tauri 2** (Rust backend, WebView2/WKWebView/WebKit) and **React 19 + TypeScript +
+Tailwind CSS 4**.
 
-## What is DevForge?
+## Features
 
-DevForge is a desktop application that installs, verifies, configures, updates, and removes development tools (languages, runtimes, frameworks, compilers, databases, utilities) from a single validated, trustworthy catalogue.
+- **Catalogue & discovery** - ranked identity-aware search over a curated starter catalogue of
+  archive packages (with real release URLs and SHA-256 checksums) and WinGet packages, plus 9
+  built-in profiles.
+- **Plan before install** - dependency-aware installation plans with ordering, cycle detection,
+  installed-aware actions, disk estimates and admin/restart hints. Every install is reviewed in a
+  shared plan dialog before entering the queue.
+- **Serialized install queue** - live progress events, pause/resume, cancel, retry, retry all
+  failed, reorder and clear finished. Archives are downloaded with checksum verification, safely
+  extracted (zip/tar.gz with traversal and symlink guards) and recorded only after verification.
+- **Honest verification & uninstall** - command/file/registry/service checks are recorded as
+  verification runs; uninstall removes archived tool directories and cleans up managed PATH entries
+  (WinGet uninstall is delegated to the `winget` CLI).
+- **Environment management** - inspect and edit PATH and variables for the current user with
+  previews, automatic per-change backups, revert and deduplication.
+- **Projects** - add a project folder (with automatic toolchain detection from `.nvmrc`,
+  `rust-toolchain.toml`, `go.mod`, `pyproject.toml`, `package.json`, `Cargo.toml`, `Dockerfile` and
+  more), pin catalogue versions, review/install pinned tools, and generate
+  `.devforge/activate.ps1` + `.devforge/activate.sh`. Activation scripts only modify the current
+  shell session, prepending pinned tool directories to PATH and exporting pinned variables.
+- **Dashboard, history, settings** - installed/verified/update counts, recent activity, system
+  health, filterable audit history, theme (light/dark/system), install/download directories,
+  verification and environment defaults, proxy and notification settings.
 
-### Core Value Proposition
-- **One search** for everything
-- **Validated installs only** - every package maps to a verified WinGet manifest or official HTTPS archive with SHA-256
-- **Plans before actions** - dependency plans, topological ordering, cycle detection
-- **Honest verification** - packages marked installed only after actual verification
-- **Environment management** - careful PATH/variable management with backups and reversibility
-- **Reproducible setups** - export/import version-pinned manifests; per-project `.devforge\activate.ps1`
+## Quick Start
 
-### Why Rust Rewrite?
+Requirements: Rust (MSVC toolchain on Windows), Node.js 20+, and the platform WebView runtime
+(WebView2 on Windows 10/11).
 
-The original Electron/TypeScript version has significant resource overhead:
-- ~200+ MB memory footprint at startup
-- 2-3 second launch time
-- 150+ MB binary size (with Electron)
-- Windows-only (PowerShell + WinGet + Registry dependencies)
-- Complex IPC layer with runtime Zod validation
-- 30+ tightly coupled service classes
+```bash
+npm install
+npm run tauri dev     # run the desktop app in development
+npm test              # frontend tests (Vitest + Testing Library)
+cargo test --manifest-path src-tauri/Cargo.toml
+npm run tauri build   # production build + NSIS installer
+```
 
-The Rust rewrite targets:
-- 50-80 MB memory footprint at startup
-- 0.5-1 second launch time
-- 10-20 MB binary size
-- Windows/macOS/Linux cross-platform support
-- Compile-time type safety (replacing runtime Zod validation)
-- Direct OS API calls (replacing PowerShell scripts)
-- Single-process design (eliminating IPC overhead)
+`npm run build` type-checks and builds the web frontend only. `cargo clippy --manifest-path
+src-tauri/Cargo.toml --all-targets -- -D warnings` lints the backend.
 
-## Quick Navigation
+The backend honours the `DEVFORGE_DATA_DIR` environment variable to relocate its data directory
+(default: the platform user data directory under `DevForge`, e.g. `%APPDATA%\DevForge` on
+Windows). It stores `config.json`, `devforge.db` (SQLite), `projects.json`, downloads and installed
+tools there by default.
+
+## Project Layout
+
+```
+src/                      React frontend
+  components/ui/          custom Tailwind 4 primitives (Button, Card, Dialog, Tabs, ...)
+  components/layout/      app shell (Sidebar, Header, MainLayout)
+  components/install/     shared PlanDialog
+  components/packages/    package cards + detail dialog
+  components/environment/ environment preview dialog
+  pages/                  Dashboard, Discover, Installed, Profiles, Projects, Queue,
+                          Environment, History, Settings (+ page tests)
+  hooks/                  React Query keys/hooks
+  lib/                    types, typed Tauri commands, utils, navigation, event bridge
+  store/                  Zustand UI + queue progress stores
+  test/                   Vitest setup, fixtures, mock invoke helpers
+src-tauri/                Rust backend
+  src/types/              domain types (serde camelCase)
+  src/utils/              version, text, path helpers
+  src/storage/            SQLite database + JSON config
+  src/services/           registry, discovery, planner, download, archive, install, queue,
+                          detection, verification, environment, projects
+  src/platform/           Platform trait, Win32 implementation, Unix best-effort + in-memory test
+  src/context.rs          AppContext service facade (all command-facing logic)
+  src/commands.rs         thin #[tauri::command] wrappers
+  catalogue/              curated starter packages (archive.json, winget.json, profiles.json)
+scripts/                  catalogue updater (scrapes GitHub release pages for real assets)
+```
+
+## Documentation
 
 | Document | Purpose |
 |---|---|
-| [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) | **START HERE** - Master context for any AI agent |
+| [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) | **START HERE** - master context and current project state |
 | [01_PROBLEM_STATEMENT.md](01_PROBLEM_STATEMENT.md) | Problem statement and original app analysis |
 | [02_SRS.md](02_SRS.md) | Software Requirements Specification |
 | [03_ARCHITECTURE.md](03_ARCHITECTURE.md) | System architecture |
 | [04_TECH_STACK.md](04_TECH_STACK.md) | Technology stack decisions |
 | [05_DESIGN_DECISIONS.md](05_DESIGN_DECISIONS.md) | Design decisions & rationale |
-| [06_IMPROVEMENTS.md](06_IMPROVEMENTS.md) | Weaknesses & improvements |
+| [06_IMPROVEMENTS.md](06_IMPROVEMENTS.md) | Weaknesses & improvements over the Electron version |
 | [07_ROADMAP.md](07_ROADMAP.md) | Implementation roadmap |
-| [08_MODULE_SPECS/](08_MODULE_SPECS/) | Module-by-module specifications |
+| [08_MODULE_SPECS/](08_MODULE_SPECS/) | Module-by-module specifications + implementation notes |
 | [09_TESTING_STRATEGY.md](09_TESTING_STRATEGY.md) | Testing approach |
-| [10_BUILD_DEPLOY.md](10_BUILD_DEPLOY.md) | Build & deployment |
+| [10_BUILD_DEPLOY.md](10_BUILD_DEPLOY.md) | Build, packaging & release notes |
 | [11_CONTEXT_UPDATE_LOOP.md](11_CONTEXT_UPDATE_LOOP.md) | Self-updating context instructions |
-| [12_CHANGELOG.md](12_CHANGELOG.md) | Change log |
-| [13_DECISIONS_LOG.md](13_DECISIONS_LOG.md) | Architecture Decision Records |
+| [12_CHANGELOG.md](12_CHANGELOG.md) | Change log (per phase) |
+| [13_DECISIONS_LOG.md](13_DECISIONS_LOG.md) | Architecture Decision Records (ADR-001..ADR-014) |
 | [14_GLOSSARY.md](14_GLOSSARY.md) | Domain terminology |
 | [15_AI_AGENT_GUIDE.md](15_AI_AGENT_GUIDE.md) | Guide for AI agents |
 
@@ -70,26 +108,21 @@ The Rust rewrite targets:
 - [x] SRS drafted
 - [x] Architecture designed
 - [x] Tech stack selected
-- [x] Improvements identified
-- [x] Roadmap created
-- [x] Module specs (in progress)
-- [x] Implementation started
-- [x] Testing framework
-- [ ] Build pipeline
-- [ ] First release
+- [x] Module specs + implementation notes
+- [x] Implementation complete (Phases 0-8, v2.0.0)
+- [x] Testing (Rust unit tests + frontend Vitest/Testing Library suite)
+- [x] Release build & NSIS installer
+- [x] First release
 
-## Original Project Reference
+### Known Limitations
 
-The original Electron/TypeScript version is located at the parent directory:
-```
-../  (DevForge original - Electron/TypeScript/React)
-```
-
-Key original files to reference:
-- `../README.md` - Original project documentation
-- `../electron/main/services/` - Original service implementations
-- `../shared/types.ts` - Original type definitions
-- `../docs/` - Original documentation (ARCHITECTURE, DISCOVERY, INSTALLATION_ENGINE, etc.)
-- `../packages/registry/` - Original package definitions
-- `../packages/profiles/` - Original built-in profiles
-- `../packages/identities.json` - Original canonical identities
+- Windows is the primary, fully supported platform. macOS/Linux compile and the Unix platform
+  layer is best-effort (managed `unix_env.json` environment store, command/file-based detection);
+  those runtimes have not been exercised on real macOS/Linux machines.
+- WinGet installs depend on the `winget` CLI being available; OfficialInstaller packages are not
+  part of the starter catalogue.
+- Proxy settings take effect after restarting DevForge.
+- The archive catalogue is a curated starter set (11 archive packages, 8 WinGet packages, 9
+  profiles); update it with `node scripts/update-archive-catalogue.mjs`.
+- Activation scripts are previewed and written on demand; they are not sourced automatically by
+  your shell.

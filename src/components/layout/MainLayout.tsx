@@ -95,10 +95,20 @@ export function MainLayout() {
     <div className="flex h-full overflow-hidden bg-bg text-fg">
       <ThemeSync />
       <QueueEventBridge />
+      <a
+        href="#main-content"
+        className="sr-only rounded-lg bg-accent px-3 py-2 text-xs font-medium text-accent-fg focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50"
+      >
+        Skip to main content
+      </a>
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <Header />
-        <main className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="min-h-0 flex-1 overflow-y-auto px-6 py-5 focus:outline-none"
+        >
           <div key={location.pathname} className="df-animate-fade mx-auto w-full max-w-[1400px]">
             <Outlet />
           </div>

@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 
+import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { DashboardPage } from '@/pages/DashboardPage';
 import { DiscoverPage } from '@/pages/DiscoverPage';
@@ -30,23 +31,25 @@ export function createQueryClient(): QueryClient {
 export default function App({ queryClient }: { queryClient?: QueryClient }) {
   const client = queryClient ?? createQueryClient();
   return (
-    <QueryClientProvider client={client}>
-      <HashRouter>
-        <Routes>
-          <Route element={<MainLayout />}>
-            <Route path="/" element={<DashboardPage />} />
-            <Route path="/discover" element={<DiscoverPage />} />
-            <Route path="/installed" element={<InstalledPage />} />
-            <Route path="/profiles" element={<ProfilesPage />} />
-            <Route path="/projects" element={<ProjectsPage />} />
-            <Route path="/queue" element={<QueuePage />} />
-            <Route path="/environment" element={<EnvironmentPage />} />
-            <Route path="/history" element={<HistoryPage />} />
-            <Route path="/settings" element={<SettingsPage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Route>
-        </Routes>
-      </HashRouter>
-    </QueryClientProvider>
+    <ErrorBoundary>
+      <QueryClientProvider client={client}>
+        <HashRouter>
+          <Routes>
+            <Route element={<MainLayout />}>
+              <Route path="/" element={<DashboardPage />} />
+              <Route path="/discover" element={<DiscoverPage />} />
+              <Route path="/installed" element={<InstalledPage />} />
+              <Route path="/profiles" element={<ProfilesPage />} />
+              <Route path="/projects" element={<ProjectsPage />} />
+              <Route path="/queue" element={<QueuePage />} />
+              <Route path="/environment" element={<EnvironmentPage />} />
+              <Route path="/history" element={<HistoryPage />} />
+              <Route path="/settings" element={<SettingsPage />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Route>
+          </Routes>
+        </HashRouter>
+      </QueryClientProvider>
+    </ErrorBoundary>
   );
 }

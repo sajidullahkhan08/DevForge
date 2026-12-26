@@ -232,4 +232,10 @@ src/components/
 - [x] Dark/light theme
 - [x] Keyboard navigation
 - [x] Accessibility
-- [x] Tests written (Vitest + Testing Library; 47 tests)
+- [x] Tests written (Vitest + Testing Library; 49 tests across 13 files)
+
+### Phase 8 Implementation (2026-12-26)
+- `App.tsx` wraps the `QueryClientProvider`/`HashRouter` tree in `ErrorBoundary`, which shows an accessible `role="alert"` recovery card with the error message and a **Reload DevForge** button (`window.location.reload()`), and logs details to the webview console. Covered by `ErrorBoundary.test.tsx`.
+- `MainLayout` includes a visually-hidden "Skip to main content" link that becomes visible on focus and targets `<main id="main-content" tabIndex={-1}>`.
+- `index.html` adds a description and theme-color meta tag; the Tauri window is configured with a dark `backgroundColor` to avoid a white flash before the webview renders.
+- Release bundle metadata (publisher, copyright, category, descriptions, homepage) is set in `src-tauri/tauri.conf.json`; the NSIS installer was built and the release exe smoke-tested (see `10_BUILD_DEPLOY.md`).

@@ -195,7 +195,7 @@ opt-level = 1
 {
   "productName": "DevForge",
   "version": "2.0.0",
-  "identifier": "com.devforge.app",
+  "identifier": "com.devforge.desktop",
   "build": {
     "beforeDevCommand": "npm run dev",
     "beforeBuildCommand": "npm run build",

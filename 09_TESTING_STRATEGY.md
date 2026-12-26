@@ -224,6 +224,24 @@ criterion_main!(benches);
 - Mock vendor feed endpoints
 - Mock download servers
 
+## 9.8.1 Actual Test Suites (as of v2.0.0, 2026-12-26)
+
+The planned tooling above (criterion, proptest, Playwright/WebDriver) was intentionally not adopted;
+the delivered project uses built-in Rust tests plus Vitest/Testing Library.
+
+### Rust backend - `cargo test --manifest-path src-tauri/Cargo.toml` (144 tests)
+- Inline `#[cfg(test)]` modules across types, version/text/path utilities, storage (SQLite in-memory + temp config files), registry + catalogue validation, discovery, planner, download (local mock HTTP server), archive extraction guards (zip/tar.gz), install engine + queue, platform/in-memory implementation, detection, verification, environment, projects and `AppContext` end-to-end workflows.
+- Tests use `tempfile` and an in-memory platform implementation so they run without admin rights or network access.
+
+### Frontend - `npm test` (Vitest + jsdom + Testing Library; 13 files, 49 tests)
+- `src/test/helpers.tsx` mocks `invoke` with per-command handlers and records calls (`callsFor`); `src/test/fixtures.ts` provides typed fixtures for every mocked command.
+- Page/component tests: Dashboard, Discover, Installed, Profiles, Projects, Queue, Environment, History, Settings, `PlanDialog`, `Sidebar`, `ErrorBoundary`.
+- `npm run build` runs `tsc --noEmit` in strict mode (`noUnusedLocals`, `noUncheckedIndexedAccess`) before Vite bundling.
+
+### Manual / smoke coverage
+- Release binary startup smoke test (process stays alive, creates `config.json` + `devforge.db`) - see `10_BUILD_DEPLOY.md`.
+- Not automated: real WinGet/network installs, interactive WebView2 GUI clicks, NSIS installer execution, macOS/Linux runtime checks.
+
 ## 9.9 Testing Checklist
 
 ### Before Each PR

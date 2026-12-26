@@ -1,5 +1,37 @@
 # 12. Change Log
 
+## [2026-12-26] - Phase 8: Release Build, Smoke Test & Final Polish
+
+**Author**: AI Agent (OpenCode)
+**Type**: Release
+**Module**: UI Renderer / Release / Documentation
+
+### Changes
+- Added an app-level `ErrorBoundary` (`src/components/ErrorBoundary.tsx`) around the providers and router in `App.tsx`: a render error now shows an accessible recovery card with details and a **Reload DevForge** action instead of a blank window. Covered by `ErrorBoundary.test.tsx`.
+- Accessibility and shell polish: skip-to-content link plus focusable `<main id="main-content">` in `MainLayout`, window background colour in `tauri.conf.json`, description/theme-color meta in `index.html`.
+- Release metadata: NSIS bundle publisher/copyright/category/short and long descriptions/homepage in `tauri.conf.json`, and identifier changed from `com.devforge.app` to `com.devforge.desktop` to clear the `.app` macOS bundle-extension build warning; version `2.0.0` verified consistent across `package.json`, `src-tauri/Cargo.toml` and `src-tauri/tauri.conf.json`.
+- Rewrote `README.md` for the delivered app (features, quick start, layout, documentation index, status and known limitations) and documented the actual build/release process in `10_BUILD_DEPLOY.md`; added an actual-progress note to `07_ROADMAP.md` and an implementation-testing section to `09_TESTING_STRATEGY.md`.
+- Release build (`npx tauri build`): produced `src-tauri/target/release/devforge.exe` (11.05 MB) and `src-tauri/target/release/bundle/nsis/DevForge_2.0.0_x64-setup.exe` (3.98 MiB, x64, current-user install).
+- Smoke test of the release binary: launched with `DEVFORGE_DATA_DIR` pointed at a temp directory; the process stayed alive for 8s at ~23-31 MB working set across runs and initialised `config.json` plus `devforge.db` (SQLite schema via WAL). The NSIS installer was built but not executed in this session, and interactive GUI flows are covered by the Vitest/Testing Library suite rather than automated desktop UI tests.
+
+### Files Created
+- `src/components/ErrorBoundary.tsx`
+- `src/components/ErrorBoundary.test.tsx`
+
+### Files Modified
+- `src/App.tsx`, `src/components/layout/MainLayout.tsx`, `index.html`, `src-tauri/tauri.conf.json`
+- `README.md`, `PROJECT_CONTEXT.md`, `07_ROADMAP.md`, `09_TESTING_STRATEGY.md`, `10_BUILD_DEPLOY.md`, `12_CHANGELOG.md`, `13_DECISIONS_LOG.md`, `08_MODULE_SPECS/05_DATABASE.md`, `08_MODULE_SPECS/10_PROJECTS.md`, `08_MODULE_SPECS/11_UI_RENDERER.md`
+
+### Verification
+- `cargo fmt --manifest-path src-tauri/Cargo.toml --check` - clean.
+- `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings` - clean.
+- `cargo test --manifest-path src-tauri/Cargo.toml` - 144 tests passed.
+- `npm run build` - TypeScript strict check + Vite production build passed.
+- `npm test` - 13 test files, 49 tests passed.
+- `npx tauri build` - release exe + NSIS installer built; smoke test passed as described above.
+
+---
+
 ## [2026-12-25] - Phase 7: Projects, Activation Scripts & Workflow Polish
 
 **Author**: AI Agent (OpenCode)

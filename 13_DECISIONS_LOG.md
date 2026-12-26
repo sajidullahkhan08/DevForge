@@ -384,3 +384,32 @@ Phase 7 needed per-project version pinning, `.devforge/activate.ps1` / `.devforg
 2. **`ProjectService` holding `Arc<AppContext>`** - rejected: circular ownership and harder unit tests; narrow dependencies keep the service testable.
 3. **Embedding pinned versions in shell-specific `.env` files only** - rejected by the spec; explicit activation scripts are clearer and auditable.
 4. **Auto-generating scripts on every pin change** - rejected: writing to the user's repository should be explicit; the UI previews and requires "Generate scripts".
+
+---
+
+## ADR-014: Release Packaging, Error Boundary and Desktop Smoke Testing
+
+**Date**: 2026-12-25
+**Status**: Accepted
+**Deciders**: AI Agent (OpenCode)
+
+### Context
+Phase 8 needed a distributable Windows build, a way to verify the release binary actually starts and initialises its data directory, and a small amount of final robustness/accessibility polish without expanding scope. The environment has no global `cargo tauri`, no code-signing certificate, and no automated desktop-GUI driver (e.g. WebDriver/Playwright for WebView2); the Vitest + Testing Library suite covers UI behaviour against mocked Tauri commands.
+
+### Decision
+- Build and package with the npm-installed Tauri CLI (`npx tauri build` / `npm run tauri build`), producing the release executable and an x64 per-user NSIS installer. Bundle metadata (publisher, copyright, category, descriptions, homepage) lives in `src-tauri/tauri.conf.json`. The bundle identifier is `com.devforge.desktop`: the first release build warned that the initial `com.devforge.app` ends in `.app` and conflicts with the macOS bundle extension; the data directory name (`<user data dir>/DevForge`) is independent of the identifier, so existing data is unaffected. No updater/signing configuration is added because there is no signing key or update server; the CI template in `10_BUILD_DEPLOY.md` remains a template.
+- Keep the app free of extra runtime plugins: the folder picker stays a plain path input plus **Scan folder**, clipboard uses the WebView `navigator.clipboard` API with a fallback-safe call, and the release build uses only the existing crates.
+- Wrap the provider/router tree in a class `ErrorBoundary` that renders an accessible recovery card and reload button on render errors. React has no built-in boundary for event handlers/async errors, so mutation errors continue to surface through toasts and query error states; the boundary only prevents a blank window on render failures.
+- Smoke-test the release binary by launching it with `DEVFORGE_DATA_DIR` set to an isolated temp directory, checking it remains alive, and asserting `config.json` and `devforge.db` are created. Do not run the NSIS installer in automation because it writes to the user profile and Start Menu; installer creation success is the packaging check.
+- Accessibility polish: a skip-to-main-content link and focusable `<main>` target, window background colour matching the dark theme to avoid a white flash, and a `<meta name="description">` / `theme-color`. The Vitest suite stays authoritative for interactive flows.
+
+### Consequences
+**Positive**: One-command local release build; installer is small (~4 MiB) and the exe (~11 MB) idle working set in the smoke test was ~23-31 MB; render crashes degrade gracefully; the test suites stay fast and deterministic.
+
+**Negative**: The installer is unsigned, so Windows SmartScreen shows an unknown-publisher warning; no auto-update mechanism; the smoke test proves startup/initialisation only, not end-to-end clicking through the WebView; macOS/Linux packaging is not produced or tested in this environment.
+
+### Alternatives Considered
+1. **Add `tauri-plugin-dialog` and `tauri-plugin-updater`** - rejected: expands dependency and config surface; native folder picker/update feed can be added later if needed.
+2. **Install globally with `cargo install tauri-cli`** - rejected: slower and machine-specific; the npm CLI is already pinned in `package.json`.
+3. **MSI + NSIS bundles** - rejected for now: WiX tooling download adds build time; NSIS covers the per-user Windows install case.
+4. **Automated GUI E2E via WebDriver** - deferred: WebView2 driver setup and CI complexity outweigh the value for this phase; release startup smoke test plus component tests give reasonable coverage.
